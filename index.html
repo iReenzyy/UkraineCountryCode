@@ -187,11 +187,9 @@
     #bottomDock {
       padding-bottom: max(0.6rem, env(safe-area-inset-bottom));
     }
-    /* Гарантированная прокрутка всех карточек и модалок на любом экране */
+    /* Перетаскиваемые карточки: скролл внутри тела, шапка с кнопкой закрытия всегда закреплена */
     #contextCard, #tutorialCard {
       max-height: 78dvh;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
     }
     @media (max-width: 640px) {
       input[type="range"].tactical-slider { height: 8px; }
@@ -215,8 +213,7 @@
       #dockCountry, #dockWorld, #dockReforms { padding: 5px 10px !important; }
       #leftWidgetWrap, #rightWidgetWrap { top: 82px; }
       #mapZoomControls { bottom: 60px; flex-direction: row !important; }
-      #contextCard { top: 8px !important; max-height: 92dvh !important; }
-      #tutorialCard { bottom: 8px !important; max-height: 90dvh !important; }
+      #contextCard, #tutorialCard { max-height: 88dvh !important; }
       #startScreen { align-items: flex-start !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch; }
       #startScreen > div { max-height: none !important; overflow: visible !important; margin: 8px auto !important; }
       #scenarioGrid { overflow: visible !important; flex: none !important; }
@@ -275,7 +272,7 @@
           <button data-speed="3" class="speed-btn px-1.5 sm:px-2 py-1 rounded text-[11px] sm:text-xs font-mono-num transition hover:bg-white/10" title="Ускорение 3x (3)">3×</button>
         </div>
         <div class="flex items-center gap-0.5 sm:gap-1 shrink-0">
-          <button id="btnAdvisor" class="px-1.5 sm:px-2 py-1 rounded bg-amber-500/15 border border-amber-400/45 hover:bg-amber-500/25 text-[11px] sm:text-xs text-amber-200 font-medium transition flex items-center gap-1" title="Советник: объяснение текущей ситуации и исторические примеры"><span>💡</span><span class="hidden sm:inline">Советник</span></button>
+          <button id="btnAdvisor" class="px-1.5 sm:px-2 py-1 rounded bg-amber-500/15 border border-amber-400/45 hover:bg-amber-500/25 text-[11px] sm:text-xs text-amber-200 font-medium transition flex items-center gap-1" title="Советник штаба"><span>💡</span><span class="hidden sm:inline">Советник</span></button>
           <button id="btnSoundToggle" class="p-1 sm:p-1.5 rounded hover:bg-white/10 text-xs transition" title="Включить/выключить звук">🔊</button>
           <button id="btnAutoPause" class="p-1.5 rounded hover:bg-white/10 text-xs transition hidden md:inline-flex" title="Автопауза на событиях">⏯</button>
           <button id="btnHelpQuick" class="p-1 sm:p-1.5 rounded hover:bg-white/10 text-xs text-amber-300 font-mono-num font-bold transition" title="Справка и механики">?</button>
@@ -289,17 +286,22 @@
     </div>
   </header>
 
-  <!-- ПЛАВАЮЩИЙ ПОПОВЕР ФОРМУЛЫ KPI / НОВОСТИ / УЗЛА КАРТЫ -->
-  <div id="contextCard" class="fixed z-30 top-28 left-1/2 -translate-x-1/2 w-[92vw] max-w-md dossier-surface chamfer p-4 hidden toast-enter">
-    <div class="flex items-start justify-between gap-3 mb-2">
-      <div>
-        <div id="ctxKicker" class="text-[10px] uppercase tracking-[0.18em] text-amber-300 font-mono-num">ДИАГНОСТИКА</div>
-        <h3 id="ctxTitle" class="font-serif-ed text-lg font-bold text-stone-100 leading-snug"></h3>
+  <!-- ПЛАВАЮЩЕЕ ПЕРЕТАСКИВАЕМОЕ ОКНО СПРАВКИ / СОВЕТНИКА / УЗЛА КАРТЫ -->
+  <div id="contextCard" class="fixed z-40 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[92vw] max-w-md max-h-[78dvh] dossier-surface chamfer hidden flex-col overflow-hidden">
+    <div id="ctxDragHandle" class="drag-handle px-4 py-3 border-b border-amber-400/25 bg-slate-900/90 flex items-center justify-between gap-2 shrink-0 cursor-move select-none" style="touch-action:none;">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-1 rounded-full bg-amber-400/50 inline-block"></span>
+          <span id="ctxKicker" class="text-[10px] uppercase tracking-[0.18em] text-amber-300 font-mono-num truncate">СВОДКА</span>
+        </div>
+        <h3 id="ctxTitle" class="font-serif-ed text-base sm:text-lg font-bold text-stone-100 leading-snug mt-0.5"></h3>
       </div>
-      <button id="ctxClose" class="text-slate-400 hover:text-white px-2 py-0.5 text-sm rounded hover:bg-white/10">✕</button>
+      <button id="ctxClose" class="shrink-0 min-w-[38px] min-h-[38px] flex items-center justify-center rounded bg-slate-800/90 hover:bg-slate-700 text-stone-200 text-sm font-bold transition" aria-label="Закрыть">✕</button>
     </div>
-    <div id="ctxBody" class="editorial-text text-sm space-y-2.5"></div>
-    <div id="ctxActions" class="mt-3 pt-2.5 border-t border-amber-400/20 flex flex-wrap gap-2"></div>
+    <div class="p-4 overflow-y-auto custom-scroll flex-1 min-h-0">
+      <div id="ctxBody" class="editorial-text text-sm space-y-2.5"></div>
+      <div id="ctxActions" class="mt-3 pt-2.5 border-t border-amber-400/20 flex flex-wrap gap-2"></div>
+    </div>
   </div>
 
   <!-- ЛЕВЫЙ СВОРАЧИВАЕМЫЙ ВИДЖЕТ: МИРОВОЙ ПУЛЬС И БИРЖА -->
@@ -339,21 +341,26 @@
     <button id="btnZoomReset" class="tactical-glass chamfer-sm w-10 h-10 sm:w-9 sm:h-9 flex items-center justify-center text-sm text-sky-300 hover:bg-white/10 active:scale-95 transition" title="Вернуть фокус на Украину">⌖</button>
   </div>
 
-  <!-- ИНТЕРАКТИВНЫЙ ГИД-СОВЕТНИК (СОПРОВОЖДАЮЩЕЕ ОБУЧЕНИЕ) -->
-  <div id="tutorialCard" class="fixed bottom-24 sm:bottom-28 left-1/2 -translate-x-1/2 z-40 w-[94vw] max-w-lg dossier-surface chamfer p-4 sm:p-5 hidden toast-enter">
-    <div class="flex items-start justify-between gap-3 mb-2">
-      <div>
-        <div id="tutStepBadge" class="text-[10px] font-mono-num uppercase tracking-[0.2em] text-amber-300">ИНСТРУКТАЖ ШТАБА · ШАГ 1/5</div>
-        <h3 id="tutTitle" class="font-serif-ed text-lg sm:text-xl font-bold text-stone-50 mt-0.5 leading-snug"></h3>
+  <!-- БРИФИНГ ШТАБА (ПЕРЕТАСКИВАЕМЫЙ, ВСЕГДА УДОБНО ЗАКРЫВАЕТСЯ) -->
+  <div id="tutorialCard" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-40 w-[92vw] max-w-lg max-h-[78dvh] dossier-surface chamfer hidden flex-col overflow-hidden">
+    <div id="tutDragHandle" class="drag-handle px-4 py-3 border-b border-amber-400/25 bg-slate-900/90 flex items-center justify-between gap-2 shrink-0 cursor-move select-none" style="touch-action:none;">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-1 rounded-full bg-amber-400/50 inline-block"></span>
+          <span id="tutStepBadge" class="text-[10px] font-mono-num uppercase tracking-[0.2em] text-amber-300">БРИФИНГ ШТАБА · 1/5</span>
+        </div>
+        <h3 id="tutTitle" class="font-serif-ed text-base sm:text-lg font-bold text-stone-50 mt-0.5 leading-snug"></h3>
       </div>
-      <button id="btnTutSkip" class="text-xs font-mono-num text-slate-400 hover:text-stone-100 px-2 py-1 rounded hover:bg-white/10 shrink-0">Пропустить</button>
+      <button id="btnTutSkip" class="shrink-0 min-h-[36px] px-2.5 py-1 rounded bg-slate-800/90 hover:bg-slate-700 text-xs font-mono-num text-stone-200 transition">✕ Пропустить</button>
     </div>
-    <p id="tutBody" class="editorial-text text-sm text-stone-200"></p>
-    <div class="mt-3.5 pt-3 border-t border-amber-400/20 flex items-center justify-between gap-2">
+    <div class="p-4 overflow-y-auto custom-scroll flex-1 min-h-0">
+      <p id="tutBody" class="editorial-text text-sm text-stone-200"></p>
+    </div>
+    <div class="px-4 py-3 border-t border-amber-400/20 bg-slate-950/60 flex items-center justify-between gap-2 shrink-0">
       <div id="tutDots" class="flex items-center gap-1.5"></div>
       <div class="flex items-center gap-2">
-        <button id="btnTutPrev" class="px-3 py-1.5 rounded bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs font-medium transition">← Назад</button>
-        <button id="btnTutNext" class="chamfer-sm px-4 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs uppercase tracking-wider transition">Далее →</button>
+        <button id="btnTutPrev" class="min-h-[36px] px-3 py-1.5 rounded bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-medium transition">← Назад</button>
+        <button id="btnTutNext" class="min-h-[36px] chamfer-sm px-4 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs uppercase tracking-wider transition">Далее →</button>
       </div>
     </div>
   </div>
@@ -485,7 +492,7 @@
       <div class="p-5 sm:p-7 overflow-y-auto custom-scroll space-y-5">
         <div id="evDesc" class="editorial-lead space-y-3"></div>
         <div id="evHistoryBox" class="history-callout">
-          <div class="text-[11px] font-mono-num uppercase tracking-[0.16em] text-amber-300 font-semibold mb-1">📜 Историческая справка (факты без оценок)</div>
+          <div class="text-[11px] font-mono-num uppercase tracking-[0.16em] text-amber-300 font-semibold mb-1">📜 Историческая справка</div>
           <div id="evHistoryText" class="editorial-text text-sm text-stone-200"></div>
         </div>
         <div>
@@ -540,11 +547,11 @@ const DIFFICULTIES = {
 
 // Подтверждённые координаты [lon, lat]
 const GEO_NODES = {
-  kyiv:     { id: 'kyiv',     name: 'Киев',     role: 'Институты, Кабмин и НБУ',        coords: [30.5237, 50.4498], kind: 'ua', sector: 'tech' },
-  odesa:    { id: 'odesa',    name: 'Одесса',   role: 'Черноморский зерновой коридор',  coords: [30.7326, 46.4775], kind: 'ua', sector: 'agro' },
-  lviv:     { id: 'lviv',     name: 'Львов',    role: 'Западный хаб, ЕС и ENTSO-E',     coords: [24.0193, 49.8358], kind: 'ua', sector: 'energy' },
-  dnipro:   { id: 'dnipro',   name: 'Днепр',    role: 'Аэрокосмический, промышленный и энергоцентр', coords: [35.0407, 48.4666], kind: 'ua', sector: 'energy' },
-  kharkiv:  { id: 'kharkiv',  name: 'Харьков',  role: 'Восточный промышленный и оборонный рубеж', coords: [36.2810, 49.9914], kind: 'ua', sector: 'defenseIndustry' },
+  kyiv:     { id: 'kyiv',     name: 'Киев',     role: 'Институты, Кабмин и НБУ',        coords: [30.5237, 50.4498], kind: 'ua', sector: 'tech', region: 'center' },
+  odesa:    { id: 'odesa',    name: 'Одесса',   role: 'Черноморский зерновой коридор',  coords: [30.7326, 46.4775], kind: 'ua', sector: 'agro', region: 'south' },
+  lviv:     { id: 'lviv',     name: 'Львов',    role: 'Западный логистический хаб',     coords: [24.0193, 49.8358], kind: 'ua', sector: 'energy', region: 'west' },
+  dnipro:   { id: 'dnipro',   name: 'Днепр',    role: 'Аэрокосмический, промышленный и энергоцентр', coords: [35.0407, 48.4666], kind: 'ua', sector: 'energy', region: 'east' },
+  kharkiv:  { id: 'kharkiv',  name: 'Харьков',  role: 'Восточный промышленный и оборонный рубеж', coords: [36.2810, 49.9914], kind: 'ua', sector: 'defenseIndustry', region: 'east' },
   brussels: { id: 'brussels', name: 'Брюссель · ЕС', role: 'Рынок ЕС, технологии и макрофин', coords: [4.3517, 50.8503], kind: 'bloc', bloc: 'eu' },
   moscow:   { id: 'moscow',   name: 'Москва · РФ', role: 'Энерготранзит, торговый баланс и региональная дипломатия', coords: [37.6156, 55.7522], kind: 'bloc', bloc: 'eastAggressor' },
   istanbul: { id: 'istanbul', name: 'Проливы · Глобальный Юг', role: 'Морской экспорт зерна и стали в Азию и Африку', coords: [28.9516, 41.0292], kind: 'bloc', bloc: 'globalSouth' },
@@ -812,6 +819,13 @@ const REFORMS = [
     apply: s => { s.sectors.energy = Math.min(100, s.sectors.energy + 11); s.treasury += 3; }
   },
   {
+    id: 'industrial_policy_92', branch: 'sectors', minYear: 1991, name: 'Промышленная политика и локализация', pc: 8, cost: 5, req: [],
+    short: 'Целевые госзаказы, экспортные кредиты и защита локального машиностроения.',
+    why: 'По опыту Южной Кореи и послевоенной Европы, защита зарождающихся производств помогает сохранить заводы Востока и рабочие места, но требует контроля качества и бюджета.',
+    effectsText: ['+11 Промышленность/ОПК', '−1.2% Безработица', '+8 Восток', '−3 Партнёры/МВФ'],
+    apply: s => { s.sectors.defenseIndustry = Math.min(100, s.sectors.defenseIndustry + 11); s.unemployment = Math.max(2, s.unemployment - 1.2); s.factions.partners = Math.max(10, s.factions.partners - 3); if (s.regions) { s.regions.east.output = Math.min(100, s.regions.east.output + 8); s.regions.east.mood = Math.min(100, s.regions.east.mood + 8); } }
+  },
+  {
     id: 'agro_export_92', branch: 'sectors', minYear: 1991, name: 'Портовые терминалы и аграрный экспорт', pc: 8, cost: 6, req: [],
     short: 'Модернизация элеваторов и черноморских портов для выхода на мировые рынки зерна.',
     why: 'Чернозёмы и незамерзающие порты — естественное конкурентное преимущество Украины в любую эпоху.',
@@ -880,15 +894,15 @@ const REFORMS = [
     id: 'eu_association', branch: 'world', minYear: 2008, name: 'Соглашение об ассоциации и ЗСТ с ЕС', pc: 12, cost: 6, req: [],
     short: 'Открытие крупнейшего платёжеспособного рынка мира для украинских товаров.',
     why: 'Доступ к единому европейскому рынку расширяет экспортную базу, но требует гармонизации стандартов и перестройки прежних кооперационных связей на востоке.',
-    effectsText: ['+12% Интеграция ЕС', '+10 Отношения с ЕС', '−8 Отношения с РФ'],
-    apply: s => { s.euIntegrationProgress += 12; s.blocs.eu.rel = Math.min(100, s.blocs.eu.rel + 10); s.blocs.eu.pact = true; s.blocs.eastAggressor.hostility = Math.min(100, s.blocs.eastAggressor.hostility + 8); }
+    effectsText: ['+10% Связи · +10 ЕС', '−5 Восток (перестройка заводов)', '−8 Отношения с РФ'],
+    apply: s => { s.euIntegrationProgress = Math.min(100, s.euIntegrationProgress + 10); s.blocs.eu.rel = Math.min(100, s.blocs.eu.rel + 10); s.blocs.eu.pact = true; s.blocs.eastAggressor.rel = Math.max(5, s.blocs.eastAggressor.rel - 8); if (s.regions) s.regions.east.mood = Math.max(15, s.regions.east.mood - 6); }
   },
   {
     id: 'imf_eff', branch: 'world', minYear: 1994, name: 'Программа МВФ (EFF)', pc: 10, cost: 2, req: ['nbu_independence'],
-    short: 'Дешёвое финансирование дефицита и «знак качества» для частных кредиторов.',
-    why: 'Деньги МВФ дешевле рыночных займов, но требуют фискальной дисциплины и реальных реформ вместо популизма.',
-    effectsText: ['+18 в Казну сразу', '−1.5% к ставке по госдолгу', '+8 Партнёры/МВФ'],
-    apply: s => { s.treasury += 18; s.debt += 10; s.factions.partners += 8; }
+    short: 'Дешёвые кредиты и доступ к рынкам капитала в обмен на жёсткие структурные маяки.',
+    why: 'МВФ снижает стоимость обслуживания долга, но требует рыночных коммунальных тарифов и сдерживания соцрасходов — это бьёт по рейтингу и временно ускоряет инфляцию.',
+    effectsText: ['+18 Казна · −1.5% ставка долга', '−8 Доверие граждан', '+1.8% Инфляция (тарифы)', 'Ограничение на социалку'],
+    apply: s => { s.treasury += 18; s.debt += 10; s.factions.partners += 8; s.happiness = Math.max(12, s.happiness - 8); s.factions.society = Math.max(12, s.factions.society - 7); s.inflation += 1.8; }
   },
   {
     id: 'sanctions_coalition', branch: 'world', minYear: 2014, name: 'Санкционная и оборонная коалиция', pc: 15, cost: 8, req: ['eu_association'],
@@ -1052,6 +1066,37 @@ const HISTORICAL_EVENTS = [
         hint: 'Стратегический манёвр: мгновенная свобода частного бизнеса, жёсткая приватизация на открытых торгах и отказ от субсидий убыточным гигантам уже в 1992 году.',
         tags: ['✦ ОСОБЫЙ КУРС', '−8% Инфляция', '+10% Интеграция ЕС', '+10 Бизнес', '−10 Доверие (временно)'],
         effect: s => { s.inflation = Math.max(3, s.inflation - 8); s.euIntegrationProgress += 10; s.factions.business += 10; s.factions.partners += 10; s.happiness -= 10; s.unemployment += 2.6; s.gdp += 4; registerAltPath('balcerowicz_90s', 'Экономическое чудо 90-х'); unlockHistoryCase('world_balcerowicz'); }
+      }
+    ]
+  },
+  {
+    id: 'ev_1993_fleet_debt', scenario: '1991', minYear: 1993, minMonth: 6,
+    tag: 'МЕЖГОСУДАРСТВЕННЫЕ ПЕРЕГОВОРЫ · 1993',
+    title: 'Переговоры о долгах СССР и Черноморском флоте',
+    desc: [
+      'Киев и Москва ведут сложные переговоры о разделе активов и внешнего долга бывшего СССР, а также статусе баз Черноморского флота в Крыму. На кону — списание советского долга, поставки энергоносителей и суверенный контроль над морской инфраструктурой.'
+    ],
+    history: 'В 1993–1997 годах стороны прошли серию саммитов (Массандра, Киев), итогом которых стал раздел флота, долгосрочная аренда базы в Севастополе и урегулирование взаимных расчётов.',
+    caseId: 'ua_budapest_1994',
+    choices: [
+      {
+        label: 'Согласиться на «нулевой вариант» по долгам СССР и поэтапный раздел флота',
+        hint: 'Снимает тяжесть внешнего советского долга и нормализует торговый диалог с РФ.',
+        tags: ['−8 Долг', '+9 Отношения с РФ', '−6% Риск', '+4 Казна'],
+        effect: s => { s.debt = Math.max(0, s.debt - 8); s.blocs.eastAggressor.rel = Math.min(100, s.blocs.eastAggressor.rel + 9); s.externalThreat = Math.max(5, s.externalThreat - 6); s.treasury += 4; }
+      },
+      {
+        label: 'Настаивать на полной доле зарубежных активов и скором выводе баз',
+        hint: 'Укрепляет суверенную позицию и поддержку армии, но осложняет энергопереговоры.',
+        tags: ['+8 Армия', '+7 Оборона', '−7 Отношения с РФ', '+6% Риск'],
+        effect: s => { s.factions.military += 8; s.securityPower = Math.min(100, s.securityPower + 7); s.blocs.eastAggressor.rel = Math.max(10, s.blocs.eastAggressor.rel - 7); s.externalThreat = Math.min(100, s.externalThreat + 6); }
+      },
+      {
+        label: '✦ Коммерческая аренда по рыночной ставке + совместная портовая зона',
+        alt: true, altId: 'black_sea_hub_93',
+        hint: 'Стратегический манёвр: перевести вопрос в экономическую плоскость с прозрачной рыночной оплатой и инвестициями в порты Юга.',
+        tags: ['✦ ОСОБЫЙ КУРС', '+12 Казна', '+8 Агро/Порты', '+5 РФ', '+5 Глобальный Юг'],
+        effect: s => { s.treasury += 12; s.sectors.agro = Math.min(100, s.sectors.agro + 8); s.blocs.eastAggressor.rel = Math.min(100, s.blocs.eastAggressor.rel + 5); s.blocs.globalSouth.rel = Math.min(100, s.blocs.globalSouth.rel + 5); registerAltPath('black_sea_hub_93', 'Черноморский торговый узел'); }
       }
     ]
   },
@@ -1231,6 +1276,30 @@ const HISTORICAL_EVENTS = [
     ]
   },
   {
+    id: 'ev_2005_rada_budget', scenario: '2004', minYear: 2005, minMonth: 5,
+    tag: 'ГОЛОСОВАНИЕ В ВЕРХОВНОЙ РАДЕ · 2005',
+    title: 'Парламентские дебаты о реприватизации («Криворожсталь»)',
+    desc: [
+      'В Верховной Раде развернулся острый спор вокруг пересмотра итогов закрытой приватизации крупнейшего металлургического комбината. Открытый повторный аукцион может принести рекордные миллиарды в казну, но часть промышленных фракций опасается передела собственности.'
+    ],
+    history: 'В октябре 2005 года повторный открытый аукцион по продаже «Криворожстали» (ныне ArcelorMittal Кривой Рог) принёс бюджету 24,2 млрд грн — крупнейшую сделку в истории приватизации Украины.',
+    caseId: 'world_balcerowicz',
+    choices: [
+      {
+        label: 'Провести через Раду открытый международный аукцион',
+        hint: 'Рекордное пополнение казны и сигнал прозрачности инвесторам, но трения с промышленным лобби.',
+        tags: ['+20 Казна', '+8 Партнёры/МВФ', '+6 Общество', '−15 мест Промышленники'],
+        effect: s => { s.treasury += 20; s.factions.partners += 8; s.happiness += 6; if (s.rada) { s.rada.reformers += 15; s.rada.industrial = Math.max(40, s.rada.industrial - 15); } }
+      },
+      {
+        label: 'Сохранить прежних владельцев в обмен на доплату и налоговый компромисс',
+        hint: 'Спокойствие в парламенте и быстрая инвестиционная программа заводов.',
+        tags: ['+8 Казна', '+8 Бизнес', '+15 мест Центристы', '−4 Общество'],
+        effect: s => { s.treasury += 8; s.factions.business += 8; s.happiness -= 4; if (s.rada) { s.rada.centrists += 15; s.rada.reformers = Math.max(50, s.rada.reformers - 15); } }
+      }
+    ]
+  },
+  {
     id: 'ev_2006_gas', scenario: '2004', minYear: 2006, minMonth: 1,
     tag: 'ЭНЕРГЕТИКА И ТРАНЗИТ · 2006',
     title: 'Зимние газовые переговоры и транзит в Европу',
@@ -1313,6 +1382,37 @@ const HISTORICAL_EVENTS = [
         hint: 'Стратегический манёвр: использовать обвал стали, чтобы уйти от сырьевой модели — перенаправить кредиты в IT, глубокую агропереработку и реверс газа.',
         tags: ['✦ ОСОБЫЙ КУРС', '+14 IT-сектор', '+10 Энергетика', '−8 Казна', '+5 ВВП в перспективе'],
         effect: s => { s.worldCycle = 'recession'; s.sectors.tech = Math.min(100, s.sectors.tech + 14); s.sectors.energy = Math.min(100, s.sectors.energy + 10); s.treasury = Math.max(0, s.treasury - 8); s.gdp = Math.max(60, s.gdp - 3); registerAltPath('tech_pivot_08', 'Выход из сырьевой ловушки'); unlockHistoryCase('world_korea'); }
+      }
+    ]
+  },
+  {
+    id: 'ev_2013_trade_choice', scenario: '2004', minYear: 2013, minMonth: 10,
+    tag: 'ДИПЛОМАТИЧЕСКИЙ САММИТ · 2013',
+    title: 'Выбор торговой интеграции: ЗСТ с ЕС, Таможенный союз или пауза',
+    desc: [
+      'Перед правительством и Верховной Радой стоит ключевой внешнеэкономический выбор. Европейский союз предлагает Соглашение об ассоциации и зоне свободной торговли, Российская Федерация — участие в евразийской интеграции и льготные энергоконтракты, а часть промышленников призывает взять паузу для трёхсторонних переговоров.'
+    ],
+    history: 'Осенью 2013 года дискуссия вокруг подписания Соглашения об ассоциации с ЕС стала главным политическим и экономическим вопросом страны, разделив позиции деловых и общественных групп.',
+    caseId: 'ua_gas_wars',
+    choices: [
+      {
+        label: 'Подписать Соглашение о зоне свободной торговли с ЕС',
+        hint: 'Открывает европейский рынок и стандарты, но ведёт к пересмотру торговых условий с РФ.',
+        tags: ['+14 ЕС', '+10% Связи', '−12 РФ', '+6% Риск'],
+        effect: s => { s.diplomacyStance = 'eu_path'; s.blocs.eu.rel = Math.min(100, s.blocs.eu.rel + 14); s.euIntegrationProgress = Math.min(100, s.euIntegrationProgress + 10); s.blocs.eastAggressor.rel = Math.max(5, s.blocs.eastAggressor.rel - 12); s.externalThreat = Math.min(100, s.externalThreat + 6); }
+      },
+      {
+        label: 'Заключить евразийский торговый и энергетический пакет с РФ и СНГ',
+        hint: 'Снижает цену энергии, поддерживает машиностроение и снимает напряжённость на востоке, но замедляет сближение с ЕС.',
+        tags: ['+16 РФ', '+14 Казна', '−10% Риск', '−12 ЕС'],
+        effect: s => { s.diplomacyStance = 'east_coop'; s.blocs.eastAggressor.rel = Math.min(100, s.blocs.eastAggressor.rel + 16); s.treasury += 14; s.externalThreat = Math.max(5, s.externalThreat - 10); s.blocs.eu.rel = Math.max(10, s.blocs.eu.rel - 12); registerAltPath('eurasian_union_13', 'Евразийская торговая кооперация'); }
+      },
+      {
+        label: '✦ Инициировать трёхсторонние переговоры (Украина — ЕС — РФ) + разворот к Азии',
+        alt: true, altId: 'trilateral_13',
+        hint: 'Стратегический манёвр: сохранить внеблоковый торговый статус и компенсировать риски крупными контрактами с Китаем, Турцией и Ближним Востоком.',
+        tags: ['✦ ОСОБЫЙ КУРС', '+12 Азия/Юг', '+6 Казна', '−5% Риск', '+4 ВВП'],
+        effect: s => { s.diplomacyStance = 'multi_vector'; s.blocs.globalSouth.rel = Math.min(100, s.blocs.globalSouth.rel + 12); s.treasury += 6; s.externalThreat = Math.max(5, s.externalThreat - 5); s.gdp += 4; registerAltPath('trilateral_13', 'Трёхсторонний торговый баланс'); }
       }
     ]
   },
@@ -1778,6 +1878,14 @@ function createInitialState(scenarioId, diffId) {
     rada: { reformers: 125, centrists: 145, industrial: 105, populists: 75 },
     radaBoost: 0,
     diploCooldowns: { eu: 0, usa: 0, eastAggressor: 0, globalSouth: 0 },
+    localTaxShare: sc.id === '1991' ? 20 : sc.id === '2004' ? 26 : 40,
+    regions: {
+      east:   { name: 'Восток (Харьков · Днепр)',  profile: 'Промышленность, металлургия, энергетика и ОПК', taxWeight: 0.34, output: 68, mood: 58 },
+      center: { name: 'Центр (Киев и область)',    profile: 'Финансы, управление, услуги и технологии',      taxWeight: 0.30, output: 66, mood: 62 },
+      south:  { name: 'Юг (Одесса · Крым)',        profile: 'Порты, морская логистика и агроэкспорт',        taxWeight: 0.20, output: 62, mood: 60 },
+      west:   { name: 'Запад (Львов и Карпаты)',   profile: 'Приграничная торговля, малый бизнес и хабы',    taxWeight: 0.16, output: 54, mood: 64 }
+    },
+    unlockStage: sc.id === '1991' ? 1 : 4, // В 1991 году модули открываются пошагово за первые 4 месяца
     monthsElapsed: 0,
     lastDynamicMonth: 0,
     historyCharts: {
@@ -1906,7 +2014,10 @@ function computeMonthlyPreview(s) {
     + (s.purchasedReforms.includes('prozorro') ? 2.0 : 0) + (s.purchasedReforms.includes('customs_tax_91') ? 2.2 : 0);
   const energyImportCost = Math.max(0, (75 - s.sectors.energy) / 100) * s.marketPrices.energy * 5.0 * (s.purchasedReforms.includes('energy_indep') ? 0.55 : 1.0);
 
-  const revenue = (s.gdp * effTax * 0.95) + exportBonus;
+  const localShare = (s.localTaxShare != null ? s.localTaxShare : 25) / 100;
+  // Часть налогов остаётся в громадах: меньше напрямую в центр, но выше рост ВВП и лояльность регионов
+  const centerRetention = 1 - (localShare - 0.20) * 0.42;
+  const revenue = (s.gdp * effTax * 0.95 * centerRetention) + exportBonus;
   const debtRate = Math.max(0.015, ratingInterestRate(s.creditRating) - (s.purchasedReforms.includes('imf_eff') ? 0.015 : 0));
   const debtService = (s.debt * debtRate) / 12;
   const expenses = s.socialSpend + s.militarySpend + debtService + energyImportCost;
@@ -1922,6 +2033,9 @@ function computeMonthlyPreview(s) {
   if (s.purchasedReforms.includes('small_priv_91')) gdpDelta += 0.25;
   if (s.purchasedReforms.includes('agro_export_92')) gdpDelta += 0.20;
   if (s.purchasedReforms.includes('decentralization')) gdpDelta += 0.22;
+  if (localShare >= 0.32) gdpDelta += (localShare - 0.28) * 0.9;
+  if (s.tradePolicy === 'protectionist') gdpDelta += 0.12;
+  if (s.tradePolicy === 'free') gdpDelta += 0.14;
   if (s.purchasedReforms.includes('land_market')) gdpDelta += 0.24;
   if (s.purchasedReforms.includes('judicial_reform')) gdpDelta += 0.35;
   if (s.purchasedReforms.includes('euro_rail')) gdpDelta += 0.28;
@@ -1932,6 +2046,8 @@ function computeMonthlyPreview(s) {
   let infDelta = -realRate * 0.16 * nbuEff;
   if (s.worldCycle === 'stagflation') infDelta += 0.7;
   if (s.worldCycle === 'boom') infDelta += 0.35;
+  if (s.tradePolicy === 'protectionist') infDelta += 0.18;
+  if (s.tradePolicy === 'free') infDelta -= 0.12;
   if (s.marketPrices.energy > 1.25 && !s.purchasedReforms.includes('energy_indep')) infDelta += 0.55;
   if (s.inflation >= 9.5 && s.inflationStreak >= 2) {
     infDelta += s.purchasedReforms.includes('nbu_independence') ? 0.45 : 0.95;
@@ -1939,6 +2055,8 @@ function computeMonthlyPreview(s) {
 
   // Безработица (Кривая Филлипса + ловушка дефляции)
   let unempDelta = -gdpDelta * 0.22;
+  if (s.tradePolicy === 'protectionist') unempDelta -= 0.16;
+  if (s.tradePolicy === 'free' && s.sectors.tech < 55) unempDelta += 0.10;
   if (s.inflation < 1.2 || realRate > 4.8) unempDelta += 0.55;
 
   return { revenue, expenses, balance, realRate, gdpDelta, infDelta, unempDelta, shadowPenalty };
@@ -1993,6 +2111,58 @@ function advanceOneDay() {
 function runMonthlyMacroTick() {
   const diff = DIFFICULTIES[S.difficulty];
   S.monthsElapsed += 1;
+
+  // Постепенное раскрытие модулей в кампании 1991 года (первые 4 месяца)
+  if (S.unlockStage < 4) {
+    if (S.monthsElapsed === 1 && S.unlockStage < 2) {
+      S.unlockStage = 2;
+      showToast('🏦 Открыт модуль «НБУ и Деньги» — управление ставкой и валютой', 'sky');
+      pushNews('Национальный банк Украины начал самостоятельную монетарную политику.', 'Теперь в модуле «Реформы → НБУ и Деньги» доступны учётная ставка, облигации и интервенции.');
+    } else if (S.monthsElapsed === 2 && S.unlockStage < 3) {
+      S.unlockStage = 3;
+      showToast('📊 Открыт модуль «Страна»: Верховная Рада, Регионы и аналитика', 'emerald');
+      pushNews('Сформированы ключевые комитеты Верховной Рады и региональная статистика.', 'Теперь открыта кнопка «Страна и Связи» и боковые панели аналитики.');
+    } else if (S.monthsElapsed >= 3 && S.unlockStage < 4) {
+      S.unlockStage = 4;
+      showToast('🌍 Открыт модуль «Мир и Дипломатия» — международное признание!', 'brass');
+      pushNews('После референдума 1 декабря 1991 года началась волна международного признания Украины.', 'Теперь полностью открыты дипломатия, мировые блоки и энциклопедия.');
+    }
+    applyUnlockVisibility();
+  }
+
+  // Обратная сторона программы МВФ: структурные маяки по дефициту и соцрасходам
+  if (hasReform('imf_eff') && S.socialSpend > 22 && S.monthsElapsed % 3 === 0) {
+    S.factions.partners = Math.max(10, S.factions.partners - 4);
+    pushCausal('Замечание миссии МВФ', 'Высокие соцрасходы нарушают маяки дефицита по программе МВФ — доверие кредиторов снижается.', 'warn', 'world_greece');
+  }
+
+  // Эффекты торговой политики на сектора и макрорегионы
+  if (S.tradePolicy === 'protectionist') {
+    S.sectors.defenseIndustry = clamp(S.sectors.defenseIndustry + 0.35, 0, 100);
+    S.sectors.energy = clamp(S.sectors.energy + 0.25, 0, 100);
+    S.sectors.tech = clamp(S.sectors.tech - 0.15, 0, 100);
+  } else if (S.tradePolicy === 'free') {
+    S.sectors.tech = clamp(S.sectors.tech + 0.35, 0, 100);
+  }
+
+  // Динамика 4 макрорегионов и распределения налогов (связка с децентрализацией)
+  if (S.regions) {
+    const share = S.localTaxShare != null ? S.localTaxShare : 25;
+    const decBonus = hasReform('decentralization') ? 0.55 : 0;
+    const shareEffect = (share - 26) * 0.045 + decBonus;
+    const R = S.regions;
+    R.east.output   = clamp(R.east.output   + shareEffect + (S.marketPrices.steel - 1.0) * 1.4 + (S.tradePolicy === 'protectionist' ? 0.45 : -0.15), 20, 100);
+    R.center.output = clamp(R.center.output + shareEffect + (S.sectors.tech - 50) * 0.025, 20, 100);
+    R.south.output  = clamp(R.south.output  + shareEffect + (S.marketPrices.food - 1.0) * 1.5, 20, 100);
+    R.west.output   = clamp(R.west.output   + shareEffect + (S.blocs.eu.rel - 50) * 0.02 + (S.tradePolicy === 'free' ? 0.35 : 0), 20, 100);
+
+    // Настроения регионов: жёсткая централизация (<22%) злит регионы-доноры (Восток и Центр)
+    const centralPenalty = share < 22 ? -0.9 : share > 35 ? 0.65 : 0.1;
+    R.east.mood   = clamp(R.east.mood   + centralPenalty + (S.tradePolicy === 'protectionist' ? 0.4 : 0) + (S.blocs.eastAggressor.rel > 50 ? 0.2 : -0.15), 10, 100);
+    R.center.mood = clamp(R.center.mood + centralPenalty + (S.happiness > 55 ? 0.35 : -0.3), 10, 100);
+    R.south.mood  = clamp(R.south.mood  + centralPenalty + (S.sectors.agro > 65 ? 0.3 : -0.2), 10, 100);
+    R.west.mood   = clamp(R.west.mood   + centralPenalty + (S.blocs.eu.rel > 55 ? 0.35 : 0), 10, 100);
+  }
 
   // Проверка смены историко-политической эпохи по годам
   const era = getEraProfile(S.date.year);
@@ -2210,6 +2380,20 @@ function triggerElections() {
   const diff = DIFFICULTIES[S.difficulty];
   const score = Math.round(S.happiness * 0.55 + S.factions.society * 0.25 + S.factions.business * 0.2);
   S.nextElectionDate = { year: S.date.year + S.electionEveryYears, month: S.date.month };
+  // Перераспределение 450 мандатов Верховной Рады по итогам выборов
+  if (S.rada) {
+    const refShare = clamp(0.22 + (S.factions.partners + S.factions.business) / 700, 0.16, 0.42);
+    const popShare = clamp(0.14 + (100 - S.happiness) / 380, 0.10, 0.34);
+    const indShare = clamp(0.22 + (S.sectors.agro + S.sectors.energy) / 900, 0.16, 0.32);
+    const cenShare = Math.max(0.14, 1 - refShare - popShare - indShare);
+    const sum = refShare + popShare + indShare + cenShare;
+    S.rada = {
+      reformers: Math.round(450 * refShare / sum),
+      populists: Math.round(450 * popShare / sum),
+      industrial: Math.round(450 * indShare / sum),
+      centrists: 450 - Math.round(450 * refShare / sum) - Math.round(450 * popShare / sum) - Math.round(450 * indShare / sum)
+    };
+  }
 
   if (score < diff.electionMin) {
     showEndModal(false, 'Поражение на демократических выборах',
@@ -3066,6 +3250,19 @@ function renderRightWidget() {
   });
 }
 
+function applyUnlockVisibility() {
+  if (!S) return;
+  const st = S.unlockStage || 4;
+  const dCountry = document.getElementById('dockCountry');
+  const dWorld = document.getElementById('dockWorld');
+  const lWrap = document.getElementById('leftWidgetWrap');
+  const rWrap = document.getElementById('rightWidgetWrap');
+  if (dCountry) dCountry.style.opacity = st >= 3 ? '1' : '0.45';
+  if (dWorld) dWorld.style.opacity = st >= 4 ? '1' : '0.45';
+  if (lWrap) lWrap.classList.toggle('hidden', st < 3);
+  if (rWrap) rWrap.classList.toggle('hidden', st < 3);
+}
+
 function renderDock() {
   if (!S) return;
   document.getElementById('dockPcValue').textContent = Math.floor(S.politicalCapital);
@@ -3195,7 +3392,7 @@ function openAdvisorCard() {
   if (tip.caseId) {
     acts.push({ label: '📖 Подробнее в энциклопедии', onClick: () => { selectedEncycloCase = tip.caseId; openPanel('world', 'encyclopedia'); } });
   }
-  showContextCard('АНАЛИТИЧЕСКИЙ СОВЕТНИК ШТАБА', tip.topic, html, acts);
+  showContextCard('СОВЕТНИК ШТАБА', tip.topic, html, acts);
 }
 
 function showContextCard(kicker, title, htmlBody, actions = []) {
@@ -3213,7 +3410,53 @@ function showContextCard(kicker, title, htmlBody, actions = []) {
     btn.addEventListener('click', () => { a.onClick(); card.classList.add('hidden'); });
     actEl.appendChild(btn);
   });
+  card.style.left = '50%';
+  card.style.top = '50%';
+  card.style.transform = 'translate(-50%, -50%)';
   card.classList.remove('hidden');
+  card.classList.add('flex');
+}
+
+function makeCardDraggable(cardId, handleId) {
+  const card = document.getElementById(cardId);
+  const handle = document.getElementById(handleId);
+  if (!card || !handle) return;
+  let dragging = false, offX = 0, offY = 0;
+
+  const startDrag = (clientX, clientY, target) => {
+    if (target && target.closest('button')) return;
+    const rect = card.getBoundingClientRect();
+    card.style.transform = 'none';
+    card.style.left = rect.left + 'px';
+    card.style.top = rect.top + 'px';
+    dragging = true;
+    offX = clientX - rect.left;
+    offY = clientY - rect.top;
+  };
+  const moveDrag = (clientX, clientY) => {
+    if (!dragging) return;
+    const rect = card.getBoundingClientRect();
+    const maxL = Math.max(8, window.innerWidth - rect.width - 8);
+    const maxT = Math.max(8, window.innerHeight - rect.height - 8);
+    card.style.left = clamp(clientX - offX, 8, maxL) + 'px';
+    card.style.top = clamp(clientY - offY, 8, maxT) + 'px';
+  };
+  const endDrag = () => { dragging = false; };
+
+  handle.addEventListener('mousedown', e => startDrag(e.clientX, e.clientY, e.target));
+  window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
+  window.addEventListener('mouseup', endDrag);
+
+  handle.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) return;
+    startDrag(e.touches[0].clientX, e.touches[0].clientY, e.target);
+  }, { passive: true });
+  handle.addEventListener('touchmove', e => {
+    if (!dragging || e.touches.length !== 1) return;
+    e.preventDefault();
+    moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: false });
+  handle.addEventListener('touchend', endDrag, { passive: true });
 }
 
 function openHubDossier(node) {
@@ -3224,6 +3467,7 @@ function openHubDossier(node) {
     'СТРАТЕГИЧЕСКИЙ УЗЕЛ УКРАИНЫ',
     `📍 ${node.name} — ${node.role}`,
     `<p>Опорный сектор узла: <strong class="text-amber-200">${secNames[node.sector]} (${secVal}/100)</strong>.</p>
+     ${node.region && S.regions && S.regions[node.region] ? `<p class="text-xs text-sky-200">Макрорегион: <strong>${S.regions[node.region].name}</strong> · Доля налогов: ${Math.round(S.regions[node.region].taxWeight * 100)}% · Настроение: ${Math.round(S.regions[node.region].mood)}%</p>` : ''}
      <p class="text-slate-300 text-xs">Укрепление регионального хаба повышает устойчивость всей экономики к внешним шокам и увеличивает приток валюты.</p>`,
     [{
       label: `Усилить хаб (+8 к сектору · ${cost} казна, ${pc} ПК)`,
@@ -3284,6 +3528,25 @@ function resumeFromModal() {
 }
 
 function openPanel(panel, subTab = null) {
+  const st = S ? (S.unlockStage || 4) : 4;
+  if (panel === 'country' && st < 3) {
+    SoundFX.click();
+    showToast('🔒 Раздел «Страна и Рада» откроется на 3-й месяц кампании (можно открыть сразу в «?»)', 'sky');
+    return;
+  }
+  if (panel === 'world' && subTab !== 'guide' && st < 4) {
+    SoundFX.click();
+    showToast('🔒 «Мир и Дипломатия» откроются после референдума 1 декабря 1991 (4-й месяц)', 'brass');
+    return;
+  }
+  if (panel === 'reforms' && subTab === 'nbu' && st < 2) {
+    showToast('🔒 «НБУ и Деньги» откроется на 2-й месяц', 'sky');
+    subTab = 'gov';
+  }
+  if (panel === 'reforms' && subTab === 'world' && st < 4) {
+    showToast('🔒 «Дипломатия» откроется на 4-й месяц', 'brass');
+    subTab = 'gov';
+  }
   SoundFX.click();
   activePanel = panel;
   const defaultTabs = { country: 'graph', reforms: 'gov', world: 'scales' };
@@ -3318,6 +3581,7 @@ function renderPanelContent() {
   const tabSets = {
     country: [
       { id: 'graph', label: '🔗 Живая схема связей' },
+      { id: 'regions', label: '🗺️ Регионы и Налоги' },
       { id: 'rada', label: '🏛️ Верховная Рада' },
       { id: 'factions', label: '👥 Фракции и Выборы' },
       { id: 'charts', label: '📈 Графики динамики' },
@@ -3336,8 +3600,16 @@ function renderPanelContent() {
     ]
   };
 
+  const stNow = S ? (S.unlockStage || 4) : 4;
+  const visibleTabs = tabSets[activePanel].filter(tb => {
+    if (activePanel === 'reforms') {
+      if (tb.id === 'nbu' && stNow < 2) return false;
+      if (tb.id === 'world' && stNow < 4) return false;
+    }
+    return true;
+  });
   const tabsEl = document.getElementById('panelTabs');
-  tabsEl.innerHTML = tabSets[activePanel].map(tb => `
+  tabsEl.innerHTML = visibleTabs.map(tb => `
     <button data-subtab="${tb.id}" class="px-3.5 py-2 text-xs sm:text-sm font-medium border-b-2 transition whitespace-nowrap ${activeSubTab === tb.id ? 'border-amber-400 text-amber-200 bg-amber-500/10' : 'border-transparent text-slate-400 hover:text-stone-200'}">${tb.label}</button>
   `).join('');
   tabsEl.querySelectorAll('[data-subtab]').forEach(btn => {
@@ -3421,6 +3693,58 @@ function renderCountryTab(body) {
         renderPanelContent();
       });
     });
+  } else if (activeSubTab === 'regions') {
+    const R = S.regions || {
+      east: { name: 'Восток (Харьков · Днепр)', profile: 'Промышленность и энергетика', taxWeight: 0.34, output: 68, mood: 58 },
+      center: { name: 'Центр (Киев)', profile: 'Финансы и технологии', taxWeight: 0.30, output: 66, mood: 62 },
+      south: { name: 'Юг (Одесса · Крым)', profile: 'Порты и агроэкспорт', taxWeight: 0.20, output: 62, mood: 60 },
+      west: { name: 'Запад (Львов)', profile: 'Приграничные хабы и малый бизнес', taxWeight: 0.16, output: 54, mood: 64 }
+    };
+    const share = S.localTaxShare != null ? S.localTaxShare : 25;
+    const maxShare = hasReform('decentralization') ? 55 : 35;
+    const modeLabel = share <= 22 ? 'Жёсткая централизация (деньги идут в Киев, регионы недовольны)' : share >= 36 ? 'Децентрализация (громады богатеют и ускоряют ВВП)' : 'Смешанная модель распределения';
+    body.innerHTML = `
+      <div class="p-4 rounded bg-slate-900/80 border border-amber-400/30 mb-4 space-y-2.5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="text-[10px] font-mono-num uppercase tracking-widest text-amber-300">МЕЖБЮДЖЕТНОЕ РАСПРЕДЕЛЕНИЕ НАЛОГОВ</div>
+            <div class="font-serif-ed text-lg font-bold text-stone-100">Доля налогов, остающаяся в регионах: <span class="font-mono-num text-amber-300">${share}%</span></div>
+          </div>
+          <span class="font-mono-num text-[11px] px-2.5 py-1 rounded bg-slate-950 border border-slate-700 text-sky-300">Центру: ${100 - share}% · Местам: ${share}%</span>
+        </div>
+        <input id="slLocalTax" type="range" min="15" max="${maxShare}" value="${Math.min(share, maxShare)}" class="tactical-slider" />
+        <div class="flex flex-col sm:flex-row justify-between text-[11px] text-slate-300 gap-1">
+          <span>${modeLabel}</span>
+          <span class="text-amber-300/90">${hasReform('decentralization') ? '✓ Реформа децентрализации открыла лимит до 55%' : 'Реформа «Децентрализация» расширит диапазон до 55%'}</span>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        ${Object.entries(R).map(([k, reg]) => {
+          const roleBadge = reg.taxWeight >= 0.28 ? '<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-mono-num text-[10px]">Донор бюджета (' + Math.round(reg.taxWeight * 100) + '%)</span>' : '<span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 font-mono-num text-[10px]">Доля сборов: ' + Math.round(reg.taxWeight * 100) + '%</span>';
+          return `
+            <div class="p-4 rounded bg-slate-900/75 border border-slate-800 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <h4 class="font-serif-ed text-base font-bold text-stone-100">${reg.name}</h4>
+                ${roleBadge}
+              </div>
+              <div class="text-xs text-slate-400">${reg.profile}</div>
+              <div class="grid grid-cols-2 gap-2 pt-1 text-xs">
+                <div>
+                  <div class="flex justify-between mb-0.5"><span class="text-slate-400">Потенциал</span><span class="font-mono-num text-amber-200">${Math.round(reg.output)}</span></div>
+                  <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-amber-400" style="width:${Math.round(reg.output)}%"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between mb-0.5"><span class="text-slate-400">Настроение</span><span class="font-mono-num ${reg.mood < 42 ? 'text-rose-400' : 'text-emerald-300'}">${Math.round(reg.mood)}%</span></div>
+                  <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full ${reg.mood < 42 ? 'bg-rose-500' : 'bg-emerald-400'}" style="width:${Math.round(reg.mood)}%"></div></div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+    const slLoc = document.getElementById('slLocalTax');
+    if (slLoc) slLoc.addEventListener('input', () => { S.localTaxShare = Number(slLoc.value); renderAllUI(); });
   } else if (activeSubTab === 'rada') {
     const r = S.rada || { reformers: 125, centrists: 145, industrial: 105, populists: 75 };
     const total = r.reformers + r.centrists + r.industrial + r.populists;
@@ -3657,7 +3981,7 @@ function renderReformsTab(body) {
               <button data-stance="${id}" class="py-1.5 px-2 rounded text-[11px] font-medium border transition ${S.diplomacyStance === id ? 'bg-sky-400 text-slate-950 border-sky-300 font-bold' : 'bg-slate-950/60 border-slate-700 text-slate-300 hover:border-sky-400/50'}">${lbl}</button>
             `).join('')}
           </div>
-          <div class="text-[11px] text-slate-400 leading-relaxed">Вы сами выбираете курс: <strong>Европа/ЕС</strong> усиливает связи с Западом; <strong>РФ и СНГ</strong> укрепляет восточную кооперацию и снижает напряжённость; <strong>Азия и Юг</strong> диверсифицирует экспорт; <strong>Нейтралитет</strong> равномерно балансирует всех партнёров.</div>
+          <div class="text-[11px] text-slate-400 leading-relaxed"><strong>Европа/ЕС</strong> усиливает связи с Западом; <strong>РФ и СНГ</strong> укрепляет восточную кооперацию и снижает напряжённость; <strong>Азия и Юг</strong> диверсифицирует экспорт; <strong>Нейтралитет</strong> равномерно балансирует всех партнёров.</div>
         </div>
       </div>
       <div class="mb-6">
@@ -3982,10 +4306,13 @@ function renderWorldTab(body) {
       <div class="space-y-4 editorial-text">
         <div class="p-4 rounded bg-amber-500/10 border border-amber-400/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <div class="text-[10px] font-mono-num uppercase tracking-widest text-amber-300">УЧЕБНИК МЕХАНИК ДЛЯ НОВИЧКОВ</div>
-            <div class="font-serif-ed text-lg font-bold text-stone-100">Как устроены деньги, парламент и внешняя политика в игре</div>
+            <div class="text-[10px] font-mono-num uppercase tracking-widest text-amber-300">СПРАВОЧНИК ШТАБА</div>
+            <div class="font-serif-ed text-lg font-bold text-stone-100">Как устроены экономика, парламент и дипломатия</div>
           </div>
-          <button id="btnReplayTutorial" class="shrink-0 chamfer-sm px-4 py-2 bg-amber-500/20 border border-amber-400/50 text-amber-200 hover:bg-amber-500/35 text-xs font-semibold transition">🎓 Открыть брифинг штаба</button>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <button id="btnReplayTutorial" class="chamfer-sm px-4 py-2 bg-amber-500/20 border border-amber-400/50 text-amber-200 hover:bg-amber-500/35 text-xs font-semibold transition">🎓 Открыть брифинг штаба</button>
+            ${(S.unlockStage || 4) < 4 ? '<button id="btnUnlockAll" class="chamfer-sm px-4 py-2 bg-sky-500/20 border border-sky-400/50 text-sky-200 hover:bg-sky-500/35 text-xs font-semibold transition">🔓 Открыть все модули сразу</button>' : ''}
+          </div>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-sm">
           <div class="p-4 rounded bg-slate-900/80 border border-slate-800 space-y-1.5">
@@ -4006,7 +4333,7 @@ function renderWorldTab(body) {
           </div>
           <div class="p-4 rounded bg-slate-900/80 border border-slate-800 space-y-1.5">
             <h4 class="font-serif-ed text-base font-bold text-amber-200">5. Свободный внешнеполитический курс</h4>
-            <p class="text-xs text-slate-300 leading-relaxed">Игра не навязывает, с кем дружить. В «Реформы → Дипломатия» вы сами выбираете вектор (Европа/ЕС, РФ и СНГ, Азия и Юг или Нейтралитет) и проводите двусторонние переговоры. У каждого курса свои экономические плюсы и риски.</p>
+            <p class="text-xs text-slate-300 leading-relaxed">В разделе «Реформы → Дипломатия» правительство определяет внешнеполитический вектор (Европа/ЕС, РФ и СНГ, Азия и Юг или Нейтралитет) и проводите двусторонние переговоры. У каждого курса свои экономические плюсы и риски.</p>
           </div>
           <div class="p-4 rounded bg-slate-900/80 border border-rose-500/30 space-y-1.5">
             <h4 class="font-serif-ed text-base font-bold text-rose-300">6. Условия поражения (за чем следить)</h4>
@@ -4017,6 +4344,8 @@ function renderWorldTab(body) {
     `;
     const rTut = document.getElementById('btnReplayTutorial');
     if (rTut) rTut.addEventListener('click', () => { closePanel(); openTutorial(0); });
+    const uAll = document.getElementById('btnUnlockAll');
+    if (uAll) uAll.addEventListener('click', () => { S.unlockStage = 4; applyUnlockVisibility(); showToast('Все модули управления открыты', 'emerald'); closePanel(); renderAllUI(); });
   }
 }
 
@@ -4124,13 +4453,14 @@ function renderTutorialStep() {
   const card = document.getElementById('tutorialCard');
   if (tutorialStep < 0 || tutorialStep >= TUTORIAL_STEPS.length) {
     card.classList.add('hidden');
+    card.classList.remove('flex');
     tutorialStep = -1;
     tutorialDone = true;
     resumeFromModal();
     return;
   }
   const st = TUTORIAL_STEPS[tutorialStep];
-  document.getElementById('tutStepBadge').textContent = `ИНСТРУКТАЖ ШТАБА · ШАГ ${tutorialStep + 1}/${TUTORIAL_STEPS.length}`;
+  document.getElementById('tutStepBadge').textContent = `БРИФИНГ ШТАБА · ${tutorialStep + 1}/${TUTORIAL_STEPS.length}`;
   document.getElementById('tutTitle').textContent = st.title;
   document.getElementById('tutBody').textContent = st.body;
   document.getElementById('btnTutPrev').classList.toggle('invisible', tutorialStep === 0);
@@ -4140,7 +4470,7 @@ function renderTutorialStep() {
   ).join('');
   const tgt = document.getElementById(st.target);
   if (tgt) tgt.classList.add('tutorial-highlight');
-  card.classList.remove('hidden');
+  card.classList.remove('hidden'); card.classList.add('flex');
 }
 
 function startScenario(scId, diffId) {
@@ -4167,6 +4497,7 @@ function startScenario(scId, diffId) {
     document.getElementById('rightChevron').textContent = '▸';
   }
 
+  applyUnlockVisibility();
   renderTicker();
   renderAllUI();
   if (!tutorialDone) {
@@ -4202,6 +4533,8 @@ window.onload = async () => {
   // Привязка событий интерфейса
   window.addEventListener('resize', resizeCanvas);
   setupMapInteractions();
+  makeCardDraggable('contextCard', 'ctxDragHandle');
+  makeCardDraggable('tutorialCard', 'tutDragHandle');
   document.getElementById('worldMap').addEventListener('click', handleCanvasClick);
 
   document.getElementById('btnZoomIn').addEventListener('click', () => { SoundFX.click(); zoomAt(1.3, window.innerWidth / 2, window.innerHeight / 2); });
@@ -4230,6 +4563,10 @@ window.onload = async () => {
     S = saved;
     if (!S.rada) S.rada = { reformers: 125, centrists: 145, industrial: 105, populists: 75 };
     if (!S.diploCooldowns) S.diploCooldowns = { eu: 0, usa: 0, eastAggressor: 0, globalSouth: 0 };
+    if (!S.regions) S.regions = createInitialState(S.scenarioId, S.difficulty).regions;
+    if (S.localTaxShare == null) S.localTaxShare = 25;
+    if (S.unlockStage == null) S.unlockStage = 4;
+    applyUnlockVisibility();
     S.isPausedByModal = false;
     S.speed = 1;
     tutorialDone = true;
@@ -4287,7 +4624,11 @@ window.onload = async () => {
   document.getElementById('dockReforms').addEventListener('click', () => openPanel('reforms', 'gov'));
   document.getElementById('dockWorld').addEventListener('click', () => openPanel('world', 'scales'));
   document.getElementById('btnClosePanel').addEventListener('click', closePanel);
-  document.getElementById('ctxClose').addEventListener('click', () => document.getElementById('contextCard').classList.add('hidden'));
+  document.getElementById('ctxClose').addEventListener('click', () => {
+    const c = document.getElementById('contextCard');
+    c.classList.add('hidden');
+    c.classList.remove('flex');
+  });
 
   document.getElementById('btnToggleLeft').addEventListener('click', () => {
     const b = document.getElementById('leftWidgetBody');
@@ -4317,7 +4658,7 @@ window.onload = async () => {
   window.addEventListener('keydown', e => {
     if (!S || !document.getElementById('startScreen').classList.contains('hidden')) return;
     if (e.code === 'Escape') {
-      document.getElementById('contextCard').classList.add('hidden');
+      document.getElementById('contextCard').classList.add('hidden'); document.getElementById('contextCard').classList.remove('flex');
       if (activePanel) closePanel();
     } else if (e.code === 'Space' && !activePanel && document.getElementById('eventModal').classList.contains('hidden')) {
       e.preventDefault();
