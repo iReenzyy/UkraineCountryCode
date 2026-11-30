@@ -284,6 +284,13 @@
     <div id="kpiRibbon" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pointer-events-auto pb-0.5">
       <!-- Рендерится динамически -->
     </div>
+    <!-- Рельс 3: Один главный фокус (чтобы новичок сразу видел главный приоритет) -->
+    <div class="flex items-center justify-start pointer-events-none">
+      <button id="hudFocusPill" class="pointer-events-auto tactical-glass chamfer-sm px-2.5 py-1 text-[11px] font-medium text-amber-200 hover:border-amber-400/70 transition flex items-center gap-1.5 max-w-full truncate">
+        <span class="shrink-0">🎯</span>
+        <span id="hudFocusText" class="truncate">Главный ориентир загружается...</span>
+      </button>
+    </div>
   </header>
 
   <!-- ПЛАВАЮЩЕЕ ПЕРЕТАСКИВАЕМОЕ ОКНО СПРАВКИ / СОВЕТНИКА / УЗЛА КАРТЫ -->
@@ -491,6 +498,7 @@
       </div>
       <div class="p-5 sm:p-7 overflow-y-auto custom-scroll space-y-5">
         <div id="evDesc" class="editorial-lead space-y-3"></div>
+        <div id="evDebatesBox" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 hidden"></div>
         <div id="evHistoryBox" class="history-callout">
           <div class="text-[11px] font-mono-num uppercase tracking-[0.16em] text-amber-300 font-semibold mb-1">📜 Историческая справка</div>
           <div id="evHistoryText" class="editorial-text text-sm text-stone-200"></div>
@@ -1070,6 +1078,66 @@ const HISTORICAL_EVENTS = [
     ]
   },
   {
+    id: 'ev_1992_barter', scenario: '1991', minYear: 1992, minMonth: 9,
+    tag: 'ПЛАТЁЖНЫЙ КРИЗИС · 1992',
+    title: 'Бартер и взаимные неплатежи между заводами',
+    desc: [
+      'Из-за стремительного обесценивания денег предприятия перестали доверять безналичным расчётам: металлурги меняют прокат на уголь, а зарплаты работникам всё чаще выдают продукцией заводов. Налоговые поступления резко падают.'
+    ],
+    debates: [
+      { role: 'Минфин и НБУ', quote: 'Если провести взаимозачёт и жёстко требовать налоги деньгами, часть неэффективных предприятий остановится, но в экономику вернётся реальный денежный оборот.' },
+      { role: 'Промышленный сектор', quote: 'Без временного разрешения бартера и льготных расчётов десятки градообразующих заводов встанут уже этой зимой, а безработица резко вырастет.' }
+    ],
+    history: 'В первой половине 1990-х доля бартера в промышленности Украины достигала 40–50%. Переход к нормальным денежным расчётам стал возможен лишь после стабилизации валюты и реформы налогового администрирования.',
+    caseId: 'ua_hyper_1993',
+    choices: [
+      {
+        label: 'Переводить расчёты в денежную форму и ускорить межбанковскую систему',
+        hint: 'Повышает собираемость налогов и замедляет инфляцию, но вызывает временный спад на части заводов.',
+        tags: ['+8 Казна', '−3% Инфляция', '+2% Безработица', '+4 Бизнес'],
+        followup: 'Отказ от бартера вернул реальные деньги в бюджет и налоговую базу, хотя ряду старых предприятий пришлось сократить избыточный персонал.',
+        effect: s => { s.treasury += 8; s.inflation = Math.max(2, s.inflation - 3); s.unemployment += 2; s.factions.business += 4; }
+      },
+      {
+        label: 'Временно сохранить бартерные схемы для поддержки занятости',
+        hint: 'Сдерживает увольнения на заводах, но сокращает доходы казны и подпитывает теневой сектор.',
+        tags: ['−1.5% Безработица', '+5 Восток', '−7 Казна', '+2% Инфляция'],
+        followup: 'Сохранение бартера помогло заводам пережить сложный год без массовых увольнений, однако бюджет недополучил налоговые поступления.',
+        effect: s => { s.unemployment = Math.max(2, s.unemployment - 1.5); s.treasury = Math.max(0, s.treasury - 7); s.inflation += 2; if (s.regions) s.regions.east.mood = Math.min(100, s.regions.east.mood + 5); }
+      }
+    ]
+  },
+  {
+    id: 'ev_1999_fpg', scenario: '1991', minYear: 1999, minMonth: 3,
+    tag: 'СТРУКТУРА КАПИТАЛА · 1999',
+    title: 'Крупные финансово-промышленные группы и конкуренция',
+    desc: [
+      'К концу 1990-х вокруг металлургии, энергетики и банков сложились крупные частные группы (ФПГ). Они способны привлекать масштабные инвестиции и удерживать экспорт, но одновременно усиливают влияние на медиа и решения в парламенте.'
+    ],
+    debates: [
+      { role: 'Антимонопольный комитет', quote: 'Без жёсткого ограничения монополий и равного доступа к госзакупкам малый и средний бизнес не сможет конкурировать.' },
+      { role: 'Союз промышленников', quote: 'Крупные вертикально интегрированные холдинги — единственный инструмент, позволяющий украинским заводам конкурировать на мировых рынках сырья.' }
+    ],
+    history: 'В конце 1990-х и 2000-х крупные ФПГ обеспечивали значительную долю экспорта и ВВП, одновременно став ключевым фактором политической конкуренции в Верховной Раде.',
+    caseId: 'world_korea',
+    choices: [
+      {
+        label: 'Усилить антимонопольные правила и поддержать средний бизнес',
+        hint: 'Развивает конкуренцию и доверие общества, но встречает сопротивление промышленного лобби в Раде.',
+        tags: ['+7 Общество', '+6 Бизнес', '+5% Связи', '−12 мест Промышленники'],
+        followup: 'Антимонопольные ограничения расширили пространство для малого и среднего бизнеса, хотя крупные экспортные группы замедлили часть инвестиций.',
+        effect: s => { s.happiness += 7; s.factions.business += 6; s.euIntegrationProgress = Math.min(100, s.euIntegrationProgress + 5); if (s.rada) { s.rada.reformers += 12; s.rada.industrial = Math.max(40, s.rada.industrial - 12); } }
+      },
+      {
+        label: 'Сделать ставку на «национальных чемпионов» с экспортными обязательствами',
+        hint: 'Быстрый рост промышленного экспорта и валютной выручки, но концентрация капитала и политического влияния.',
+        tags: ['+6 ВВП', '+9 Казна', '+6 Восток', '−5 Общество'],
+        followup: 'Крупные экспортные холдинги быстро нарастили валютную выручку и выпуск продукции, но их влияние на политическую повестку заметно возросло.',
+        effect: s => { s.gdp += 6; s.treasury += 9; s.happiness -= 5; if (s.regions) s.regions.east.output = Math.min(100, s.regions.east.output + 6); }
+      }
+    ]
+  },
+  {
     id: 'ev_1993_fleet_debt', scenario: '1991', minYear: 1993, minMonth: 6,
     tag: 'МЕЖГОСУДАРСТВЕННЫЕ ПЕРЕГОВОРЫ · 1993',
     title: 'Переговоры о долгах СССР и Черноморском флоте',
@@ -1331,6 +1399,96 @@ const HISTORICAL_EVENTS = [
     ]
   },
   {
+    id: 'ev_2007_fx_mortgages', scenario: '2004', minYear: 2007, minMonth: 4,
+    tag: 'БАНКОВСКИЙ СЕКТОР · 2007',
+    title: 'Бум валютных кредитов и ипотеки',
+    desc: [
+      'На фоне стабильного курса и притока иностранного капитала банки массово выдают гражданам и компаниям дешёвые кредиты в долларах США и евро, хотя доходы большинства заёмщиков — в гривне. Потребление и строительство быстро растут.'
+    ],
+    debates: [
+      { role: 'Департамент рисков НБУ', quote: 'Если курс гривны изменится при внешнем кризисе, миллионы семей с валютной ипотекой не смогут обслуживать долги, а банки окажутся на грани банкротства.' },
+      { role: 'Ассоциация банков и застройщиков', quote: 'Дешёвые валютные кредиты разогревают строительство, розничную торговлю и рост ВВП. Ограничения охладят экономику и вызовут недовольство.' }
+    ],
+    history: 'В 2006–2008 годах доля валютных кредитов домохозяйствам превысила 60%. После девальвации гривны в конце 2008 года проблема валютных заёмщиков стала многолетним социальным и банковским кризисом.',
+    caseId: 'ua_crisis_2008',
+    choices: [
+      {
+        label: 'Ограничить выдачу валютных кредитов семьям без валютных доходов',
+        hint: 'Замедляет перегрев сейчас и снижает рейтинг банков, но резко уменьшает риск кредитного пузыря.',
+        tags: ['−25% Риск пузыря', '+6 Партнёры/НБУ', '−2 ВВП (охлаждение)', '−3 Бизнес'],
+        followup: 'Заблаговременное ограничение валютной ипотеки сдержало рост кредитного пузыря и защитило домохозяйства от валютных шоков.',
+        effect: s => { s.bubbleRisk = Math.max(0, s.bubbleRisk - 25); s.factions.partners += 6; s.gdp = Math.max(55, s.gdp - 2); s.factions.business -= 3; }
+      },
+      {
+        label: 'Сохранить свободное валютное кредитование ради быстрого роста',
+        hint: 'Даёт сильный импульс ВВП и довольству потребителей сейчас, но накапливает системный риск.',
+        tags: ['+6 ВВП', '+6 Доверие', '+25% Риск пузыря'],
+        followup: 'Кредитный бум ускорил строительство и потребительский спрос, но банковская система стала крайне уязвима к колебаниям курса.',
+        effect: s => { s.gdp += 6; s.happiness += 6; s.bubbleRisk = Math.min(100, s.bubbleRisk + 25); }
+      }
+    ]
+  },
+  {
+    id: 'ev_2011_migration', scenario: '2004', minYear: 2011, minMonth: 5,
+    tag: 'РЫНОК ТРУДА И ДЕМОГРАФИЯ · 2011',
+    title: 'Трудовая миграция и переводы из-за рубежа',
+    desc: [
+      'Разница в уровне зарплат с соседними странами стимулирует выезд квалифицированных рабочих и специалистов. С одной стороны, их переводы домой поддерживают валютный курс и семьи; с другой — местные заводы и пенсионная система теряют кадры.'
+    ],
+    debates: [
+      { role: 'Министерство экономики', quote: 'Нужно вкладываться в профессиональное образование, производительность труда и конкурентные зарплаты внутри страны, иначе экономика упрётся в кадровый потолок.' },
+      { role: 'Аналитики платёжного баланса', quote: 'Трудовая мобильность снижает безработицу и приносит миллиарды валютных переводов, которые напрямую поддерживают внутреннее потребление и гривну.' }
+    ],
+    history: 'В 2010-х годах частные денежные переводы трудовых мигрантов достигли 8–10% ВВП Украины, став одним из крупнейших источников валюты наряду с аграрным и IT-экспортом.',
+    caseId: 'world_balcerowicz',
+    choices: [
+      {
+        label: 'Запустить программы переобучения, налоговых стимулов для кадров и МСБ',
+        hint: 'Требует средств бюджета, но укрепляет внутренний рынок труда и технологический потенциал.',
+        tags: ['−8 Казна', '+7 Технологии', '+5 Промышленность', '−1% Безработица'],
+        followup: 'Инвестиции в кадры и малый бизнес помогли удержать часть специалистов внутри страны и повысить производительность в ключевых отраслях.',
+        effect: s => { s.treasury = Math.max(0, s.treasury - 8); s.sectors.tech = Math.min(100, s.sectors.tech + 7); s.sectors.defenseIndustry = Math.min(100, s.sectors.defenseIndustry + 5); s.unemployment = Math.max(2, s.unemployment - 1); }
+      },
+      {
+        label: 'Упростить валютные переводы и соглашения о мобильности рабочей силы',
+        hint: 'Поддерживает курс гривны и снижает безработицу, но усиливает дефицит рабочих рук в регионах.',
+        tags: ['+8 Казна (потребление)', '−1.5% Безработица', '+4 Запад', '−3 Промышленность'],
+        followup: 'Приток валютных переводов поддержал розничную торговлю и курс национальной валюты, хотя предприятия отметили рост дефицита рабочих кадров.',
+        effect: s => { s.treasury += 8; s.unemployment = Math.max(2, s.unemployment - 1.5); s.sectors.defenseIndustry = Math.max(15, s.sectors.defenseIndustry - 3); if (s.regions) s.regions.west.mood = Math.min(100, s.regions.west.mood + 4); }
+      }
+    ]
+  },
+  {
+    id: 'ev_2015_tariffs', scenario: '2004', minYear: 2015, minMonth: 4,
+    tag: 'БЮДЖЕТ И ТАРИФЫ · 2015',
+    title: 'Коммунальные тарифы: дотации для всех или адресные субсидии',
+    desc: [
+      'Сдерживание цен на газ и тепло ниже рыночных обходится бюджету в миллиарды через скрытый дефицит госкомпаний. Обсуждается переход к рыночным тарифам с системой адресных субсидий для семей с низкими доходами.'
+    ],
+    debates: [
+      { role: 'Бюджетный комитет', quote: 'Заниженный тариф для всех субсидирует в том числе богатые домохозяйства и создаёт огромную дыру в госфинансах. Адресные субсидии справедливее и дешевле для казны.' },
+      { role: 'Социальный блок', quote: 'Резкий рост платёжек ударит по среднему классу, который не попадает под субсидии, разгонит инфляцию и снизит доверие к правительству.' }
+    ],
+    history: 'В 2015–2016 годах переход к рыночным тарифам и расширение программы субсидий позволили ликвидировать хронический дефицит «Нафтогаза», но стали одной из самых болезненных социальных тем.',
+    caseId: 'ua_gas_wars',
+    choices: [
+      {
+        label: 'Перейти к рыночным тарифам с адресными субсидиями уязвимым семьям',
+        hint: 'Оздоравливает бюджет и энергетику, но временно повышает цены и бьёт по рейтингу.',
+        tags: ['+12 Казна', '+8 Энергетика', '−7 Доверие', '+2.5% Инфляция'],
+        followup: 'Адресные субсидии защитили наиболее уязвимые семьи и сократили скрытый дефицит бюджета, хотя рост коммунальных расходов временно снизил потребительский спрос.',
+        effect: s => { s.treasury += 12; s.sectors.energy = Math.min(100, s.sectors.energy + 8); s.happiness = Math.max(12, s.happiness - 7); s.inflation += 2.5; }
+      },
+      {
+        label: 'Сохранить административное сдерживание тарифов за счёт бюджета',
+        hint: 'Защищает рейтинг и сдерживает инфляцию сейчас, но истощает казну и тормозит энергосбережение.',
+        tags: ['+7 Доверие', '−13 Казна', '−4 Энергетика'],
+        followup: 'Сдерживание тарифов сохранило социальное спокойствие, но потребовало постоянных вливаний из бюджета для покрытия разницы в ценах.',
+        effect: s => { s.happiness = Math.min(100, s.happiness + 7); s.treasury = Math.max(0, s.treasury - 13); s.sectors.energy = Math.max(15, s.sectors.energy - 4); }
+      }
+    ]
+  },
+  {
     id: 'ev_2008_wto', scenario: '2004', minYear: 2008, minMonth: 5,
     tag: 'МИРОВАЯ ТОРГОВЛЯ · 2008',
     title: 'Вступление Украины во Всемирную торговую организацию (ВТО)',
@@ -1512,6 +1670,36 @@ const HISTORICAL_EVENTS = [
     ]
   },
   {
+    id: 'ev_2024_relocation', scenario: '2022', minYear: 2024, minMonth: 3,
+    tag: 'ЭКОНОМИЧЕСКАЯ АДАПТАЦИЯ · 2024',
+    title: 'Релокация предприятий и страхование инвестиций',
+    desc: [
+      'Сотни предприятий из прифронтовых областей нуждаются в переносе мощностей в более безопасные регионы, а частные инвесторы не готовы вкладываться без механизма страхования военных рисков.'
+    ],
+    debates: [
+      { role: 'Региональное развитие', quote: 'Целевая госпрограмма релокации и страхования рисков сохранит рабочие места, налоги и производственные цепочки внутри страны.' },
+      { role: 'Либеральные экономисты', quote: 'Вместо ручного распределения грантов лучше дать бизнесу широкие налоговые каникулы и дерегуляцию — предприниматели сами найдут лучшие площадки.' }
+    ],
+    history: 'В 2022–2024 годах более 800 украинских предприятий перенесли мощности в западные и центральные области, а запуск механизмов страхования инвестиций стал ключевым условием привлечения капитала.',
+    caseId: 'ua_entsoe_2022',
+    choices: [
+      {
+        label: 'Запустить госпрограмму релокации и фонд страхования рисков',
+        hint: 'Сохраняет промышленность и усиливает Запад и Центр, но требует расходов бюджета.',
+        tags: ['−9 Казна', '+8 ВВП', '+8 Запад и Центр', '−1.5% Безработица'],
+        followup: 'Релокация позволила десяткам предприятий быстро возобновить выпуск продукции и налоговые отчисления в новых регионах.',
+        effect: s => { s.treasury = Math.max(0, s.treasury - 9); s.gdp += 8; s.unemployment = Math.max(2, s.unemployment - 1.5); if (s.regions) { s.regions.west.output = Math.min(100, s.regions.west.output + 8); s.regions.center.output = Math.min(100, s.regions.center.output + 6); } }
+      },
+      {
+        label: 'Ввести временные налоговые каникулы и полную дерегуляцию для МСБ',
+        hint: 'Быстро оживляет частную инициативу без прямых трат казны, но временно снижает сборы.',
+        tags: ['+9 Бизнес', '+5 ВВП', '−5 Казна (сборы)', '+5 IT/Услуги'],
+        followup: 'Налоговые каникулы ускорили открытие новых малых компаний и восстановление сферы услуг, хотя краткосрочные поступления бюджета снизились.',
+        effect: s => { s.factions.business += 9; s.gdp += 5; s.treasury = Math.max(0, s.treasury - 5); s.sectors.tech = Math.min(100, s.sectors.tech + 5); }
+      }
+    ]
+  },
+  {
     id: 'ev_2023_corridor', scenario: '2022', minYear: 2023, minMonth: 7,
     tag: 'ЧЁРНОЕ МОРЕ · 2023',
     title: 'Угроза блокады портов: собственный морской коридор',
@@ -1668,6 +1856,36 @@ const DYNAMIC_EVENTS = [
         hint: 'Приносит быстрые деньги, но бьёт по доверию союзников и рейтингу.',
         tags: ['+9 Казна', '−12 США/ЕС', '−8 МВФ'],
         effect: s => { s.treasury += 9; s.blocs.usa.rel = Math.max(10, s.blocs.usa.rel - 12); s.blocs.eu.rel = Math.max(10, s.blocs.eu.rel - 10); s.factions.partners -= 8; }
+      }
+    ]
+  },
+  {
+    id: 'dyn_pandemic_shock',
+    tag: 'ГЛОБАЛЬНЫЙ ШОК · ЗДРАВООХРАНЕНИЕ',
+    title: 'Эпидемиологический кризис и спад деловой активности',
+    desc: [
+      'Глобальная эпидемия нарушила мировые цепочки поставок и поставила систему здравоохранения под высокую нагрузку. Верховная Рада рассматривает антикризисный пакет.'
+    ],
+    debates: [
+      { role: 'Минздрав и социальный блок', quote: 'Жёсткие ограничения и прямые выплаты гражданам защитят жизни и снизят нагрузку на больницы, даже ценой временного дефицита бюджета.' },
+      { role: 'Малый бизнес и торговля', quote: 'Длительный локдаун разорит сферу услуг и вызовет скачок безработицы; лучше применять адаптивные локальные меры и льготные кредиты.' }
+    ],
+    history: 'Во время пандемии COVID-19 в 2020 году правительства по всему миру искали баланс между карантинными мерами, программами дешёвых кредитов (вроде «5-7-9%») и ростом бюджетного дефицита.',
+    caseId: 'world_greece',
+    choices: [
+      {
+        label: 'Адаптивный карантин + программа льготных кредитов для МСБ',
+        hint: 'Умеренные траты бюджета, сохраняет большую часть рабочих мест и деловой активности.',
+        tags: ['−8 Казна', '+5 Бизнес', '−2 ВВП', '+3 Доверие'],
+        followup: 'Адаптивные ограничения и льготное кредитование помогли малому бизнесу избежать массовых банкротств и быстрее восстановиться.',
+        effect: s => { s.treasury = Math.max(0, s.treasury - 8); s.factions.business += 5; s.gdp = Math.max(45, s.gdp - 2); s.happiness += 3; }
+      },
+      {
+        label: 'Полный локдаун и масштабные прямые выплаты населению',
+        hint: 'Высокая социальная поддержка, но ощутимый рост дефицита и инфляционного давления.',
+        tags: ['−14 Казна', '+9 Доверие', '−4.5 ВВП', '+2.5% Инфляция'],
+        followup: 'Прямые выплаты поддержали семьи в пик кризиса, однако рост бюджетных расходов ускорил инфляцию и замедлил восстановление ВВП.',
+        effect: s => { s.treasury = Math.max(0, s.treasury - 14); s.happiness += 9; s.gdp = Math.max(45, s.gdp - 4.5); s.inflation += 2.5; }
       }
     ]
   },
@@ -1885,7 +2103,8 @@ function createInitialState(scenarioId, diffId) {
       south:  { name: 'Юг (Одесса · Крым)',        profile: 'Порты, морская логистика и агроэкспорт',        taxWeight: 0.20, output: 62, mood: 60 },
       west:   { name: 'Запад (Львов и Карпаты)',   profile: 'Приграничная торговля, малый бизнес и хабы',    taxWeight: 0.16, output: 54, mood: 64 }
     },
-    unlockStage: sc.id === '1991' ? 1 : 4, // В 1991 году модули открываются пошагово за первые 4 месяца
+    unlockStage: sc.id === '1991' ? 1 : 4,
+    pendingFollowups: [], // В 1991 году модули открываются пошагово за первые 4 месяца
     monthsElapsed: 0,
     lastDynamicMonth: 0,
     historyCharts: {
@@ -2345,6 +2564,18 @@ function runMonthlyMacroTick() {
 
   if (S.diploCooldowns) {
     Object.keys(S.diploCooldowns).forEach(k => { if (S.diploCooldowns[k] > 0) S.diploCooldowns[k] -= 1; });
+  }
+  // Эхо принятых решений: разбор последствий спустя 3 месяца
+  if (S.pendingFollowups && S.pendingFollowups.length) {
+    for (let i = S.pendingFollowups.length - 1; i >= 0; i--) {
+      const f = S.pendingFollowups[i];
+      if (S.monthsElapsed >= f.dueMonth) {
+        pushCausal(`Итог решения: ${f.title}`, f.text, 'info', f.caseId || null);
+        pushNews(`ИТОГ РЕШЕНИЯ (${f.title}): ${f.text}`, f.text);
+        showToast(`📌 Эхо решения: ${f.title}`, 'sky');
+        S.pendingFollowups.splice(i, 1);
+      }
+    }
   }
   saveGameAuto();
   // Проверка условий поражения и победы
@@ -3275,8 +3506,19 @@ function renderDock() {
 
   // Пульсация центральной кнопки, если можно купить доступную реформу
   const canBuyAny = REFORMS.some(r => !hasReform(r.id) && S.date.year >= (r.minYear || 1991) && r.req.every(q => hasReform(q)) && S.politicalCapital >= r.pc && S.treasury >= r.cost);
+  const tip = computeAdvisorTip(S);
   const advBtn = document.getElementById('btnAdvisor');
-  if (advBtn) advBtn.classList.toggle('pulse-brass', computeAdvisorTip(S).urgent);
+  if (advBtn) advBtn.classList.toggle('pulse-brass', tip.urgent);
+  const fText = document.getElementById('hudFocusText');
+  if (fText) {
+    const focusMsg = S.inflation >= 12 ? `Приоритет: снизить инфляцию (${S.inflation.toFixed(1)}%) через ставку НБУ`
+      : S.taxRate > 38 ? `Приоритет: снизить налоги (${S.taxRate}%), бизнес уходит в тень`
+      : S.treasury < 14 ? `Приоритет: укрепить казну (${S.treasury.toFixed(1)}) — ОВГЗ, налоги или реформы`
+      : S.unemployment >= 12 ? `Приоритет: снизить безработицу (${S.unemployment.toFixed(1)}%) и оживить кредиты`
+      : S.happiness < 46 ? `Приоритет: вернуть доверие граждан (${Math.round(S.happiness)}%) до выборов ${S.nextElectionDate.year}`
+      : `Приоритет эпохи: развивать сектора и провести реформы (${S.date.year})`;
+    fText.textContent = focusMsg;
+  }
   document.getElementById('dockReforms').classList.toggle('pulse-brass', canBuyAny);
 }
 
@@ -3801,6 +4043,35 @@ function renderCountryTab(body) {
         </div>
         <div class="font-mono-num text-2xl font-bold text-amber-300">${Math.round(S.happiness)}%</div>
       </div>
+      ${(() => {
+        const basketIdx = Math.round(S.priceIndex * 100);
+        const mortRate = (S.interestRate + 4.5).toFixed(1);
+        const avgWage = Math.round((S.gdp * 5.2 + S.socialSpend * 6) / Math.max(0.8, Math.pow(S.exchangeRate / 10, 0.28)));
+        const jobStatus = S.unemployment < 7 ? 'Легко найти работу' : S.unemployment < 13 ? 'Умеренная конкуренция' : 'Сложный рынок труда';
+        return `
+          <div class="p-4 rounded bg-slate-900/85 border border-sky-400/30 mb-4">
+            <div class="text-[10px] font-mono-num uppercase tracking-widest text-sky-300 mb-2">🏠 ЭКОНОМИКА ГЛАЗАМИ ОБЫЧНОЙ СЕМЬИ</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+              <div class="p-2.5 rounded bg-slate-950/70 border border-slate-800">
+                <div class="text-[10px] text-slate-400">Корзина продуктов</div>
+                <div class="font-mono-num text-sm font-bold ${basketIdx > 140 ? 'text-rose-300' : 'text-amber-200'} mt-0.5">${basketIdx}% от старта</div>
+              </div>
+              <div class="p-2.5 rounded bg-slate-950/70 border border-slate-800">
+                <div class="text-[10px] text-slate-400">Кредит / ипотека</div>
+                <div class="font-mono-num text-sm font-bold ${S.interestRate > 16 ? 'text-rose-300' : 'text-sky-200'} mt-0.5">~${mortRate}% годовых</div>
+              </div>
+              <div class="p-2.5 rounded bg-slate-950/70 border border-slate-800">
+                <div class="text-[10px] text-slate-400">Условный доход семьи</div>
+                <div class="font-mono-num text-sm font-bold text-emerald-300 mt-0.5">$${avgWage} / мес</div>
+              </div>
+              <div class="p-2.5 rounded bg-slate-950/70 border border-slate-800">
+                <div class="text-[10px] text-slate-400">Поиск работы</div>
+                <div class="text-xs font-semibold ${S.unemployment >= 13 ? 'text-rose-300' : 'text-stone-100'} mt-0.5">${jobStatus}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      })()}
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
         ${fList.map(f => `
           <div class="p-4 rounded bg-slate-900/75 border border-slate-800 space-y-2">
@@ -4361,6 +4632,21 @@ function openEventModal(ev) {
   document.getElementById('evTitle').textContent = ev.title;
   document.getElementById('evDate').textContent = formatDate(S.date);
   document.getElementById('evDesc').innerHTML = ev.desc.map(p => `<p>${p}</p>`).join('');
+  const debBox = document.getElementById('evDebatesBox');
+  if (debBox) {
+    if (ev.debates && ev.debates.length) {
+      debBox.innerHTML = ev.debates.map(d => `
+        <div class="p-3 rounded bg-slate-900/85 border border-slate-700/80 space-y-1">
+          <div class="text-[10px] font-mono-num uppercase tracking-wider text-sky-300 font-semibold">💬 ${d.role}</div>
+          <p class="text-xs text-stone-200 leading-relaxed italic">«${d.quote}»</p>
+        </div>
+      `).join('');
+      debBox.classList.remove('hidden');
+    } else {
+      debBox.innerHTML = '';
+      debBox.classList.add('hidden');
+    }
+  }
   document.getElementById('evHistoryText').textContent = ev.history;
 
   const chEl = document.getElementById('evChoices');
@@ -4385,6 +4671,13 @@ function openEventModal(ev) {
       S.creditRating = computeCreditRating(S);
       pushNews(`${ev.title}: принято решение «${ch.label}».`, ch.hint);
       pushCausal(ev.title, ch.label, 'info', ev.caseId || null);
+      if (!S.pendingFollowups) S.pendingFollowups = [];
+      S.pendingFollowups.push({
+        dueMonth: S.monthsElapsed + 3,
+        title: ev.title,
+        text: ch.followup || ch.hint,
+        caseId: ev.caseId || null
+      });
       document.getElementById('eventModal').classList.add('hidden');
       document.getElementById('eventModal').classList.remove('flex');
       checkWinLoss();
@@ -4619,6 +4912,7 @@ window.onload = async () => {
   });
 
   document.getElementById('btnAdvisor').addEventListener('click', () => { SoundFX.click(); openAdvisorCard(); });
+  document.getElementById('hudFocusPill').addEventListener('click', () => { SoundFX.click(); openAdvisorCard(); });
   document.getElementById('btnHelpQuick').addEventListener('click', () => openPanel('world', 'guide'));
   document.getElementById('dockCountry').addEventListener('click', () => openPanel('country', 'graph'));
   document.getElementById('dockReforms').addEventListener('click', () => openPanel('reforms', 'gov'));
