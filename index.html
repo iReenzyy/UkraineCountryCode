@@ -13,18 +13,18 @@
   <script src="https://cdn.jsdelivr.net/npm/tone@14.8.49/build/Tone.js"></script>
   <style>
     :root {
-      --bg-ink: #060b14;
-      --bg-deep: #0c1423;
-      --bg-panel: rgba(11, 18, 31, 0.88);
-      --bg-dossier: #101929;
-      --bg-callout: rgba(212, 168, 75, 0.08);
-      --brass: #d4a84b;
-      --brass-soft: rgba(212, 168, 75, 0.32);
+      --bg-ink: #071324;
+      --bg-deep: #0d1d35;
+      --bg-panel: rgba(10, 22, 40, 0.82);
+      --bg-dossier: #0e1c33;
+      --bg-callout: rgba(56, 189, 248, 0.09);
+      --brass: #f0b949;
+      --brass-soft: rgba(240, 185, 73, 0.36);
       --azure: #38bdf8;
       --cobalt: #2563eb;
       --emerald: #10b981;
-      --crimson: #f43f5e;
-      --parchment: #f3ede2;
+      --crimson: #fb7185;
+      --parchment: #f8fafc;
       --muted: #94a3b8;
     }
 
@@ -61,12 +61,24 @@
     }
 
     .tactical-glass {
-      background: var(--bg-panel);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(212, 168, 75, 0.24);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      background: linear-gradient(180deg, rgba(16, 33, 58, 0.86) 0%, rgba(9, 20, 38, 0.90) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 197, 255, 0.22);
+      box-shadow: 0 10px 28px rgba(3, 9, 20, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.09);
     }
+    .plague-core-btn {
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 25%, #fbbf24 0%, #d97706 62%, #92400e 100%);
+      border: 2.5px solid rgba(254, 243, 199, 0.85);
+      box-shadow: 0 0 32px rgba(245, 158, 11, 0.45), 0 10px 24px rgba(0, 0, 0, 0.55), inset 0 2px 6px rgba(255, 255, 255, 0.45);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .plague-core-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 0 42px rgba(251, 191, 36, 0.65), 0 14px 28px rgba(0, 0, 0, 0.6);
+    }
+    .plague-core-btn:active { transform: scale(0.97); }
 
     .dossier-surface {
       background: linear-gradient(165deg, #121d30 0%, #0b1322 100%);
@@ -340,8 +352,13 @@
     </div>
   </aside>
 
-  <!-- ПАНЕЛЬ ЗУМА И ФОКУСА КАРТЫ (Мышь + Pinch-to-Zoom) -->
+  <!-- ПАНЕЛЬ ЛИНЗ КАРТЫ И ЗУМА (3 слоя карты + Мышь / Pinch-to-Zoom) -->
   <div id="mapZoomControls" class="fixed left-2 sm:left-4 bottom-24 sm:bottom-28 z-20 hidden flex-col gap-1.5">
+    <div id="mapLensBar" class="flex flex-col gap-1 pb-1 border-b border-amber-400/25">
+      <button data-lens="diplomacy" class="lens-btn tactical-glass chamfer-sm w-10 h-9 sm:w-9 sm:h-8 flex items-center justify-center text-xs transition" title="Слой карты: Дипломатия и границы">🌐</button>
+      <button data-lens="economy" class="lens-btn tactical-glass chamfer-sm w-10 h-9 sm:w-9 sm:h-8 flex items-center justify-center text-xs transition" title="Слой карты: Экономика регионов">💰</button>
+      <button data-lens="risks" class="lens-btn tactical-glass chamfer-sm w-10 h-9 sm:w-9 sm:h-8 flex items-center justify-center text-xs transition" title="Слой карты: Риски и напряжённость">🔥</button>
+    </div>
     <button id="btnZoomIn" class="tactical-glass chamfer-sm w-10 h-10 sm:w-9 sm:h-9 flex items-center justify-center text-base font-mono-num text-amber-200 hover:bg-white/10 active:scale-95 transition" title="Приблизить карту">+</button>
     <div id="zoomLevelLabel" class="text-center font-mono-num text-[10px] text-slate-300 bg-slate-950/75 rounded py-0.5 px-1 border border-slate-800">1.0×</div>
     <button id="btnZoomOut" class="tactical-glass chamfer-sm w-10 h-10 sm:w-9 sm:h-9 flex items-center justify-center text-base font-mono-num text-amber-200 hover:bg-white/10 active:scale-95 transition" title="Отдалить карту">−</button>
@@ -378,41 +395,40 @@
   <!-- НИЖНЯЯ НЕСТАНДАРТНАЯ ДОК-ПАНЕЛЬ (Plague Inc. DNA-стиль) -->
   <nav id="bottomDock" class="fixed bottom-0 left-0 right-0 z-20 pointer-events-none px-2 sm:px-6 pb-2.5 hidden">
     <div id="dockBarInner" class="max-w-4xl mx-auto flex items-end justify-center gap-2 sm:gap-4 pointer-events-auto">
-      <!-- Левое крыло: СТРАНА И СВЯЗИ -->
-      <button id="dockCountry" class="tactical-glass chamfer-top flex-1 max-w-[230px] px-3 sm:px-4 py-2.5 hover:border-sky-400/60 hover:bg-sky-950/40 transition group text-left">
+      <!-- Левое крыло (как панель Страны в Plague Inc.) -->
+      <button id="dockCountry" class="tactical-glass rounded-2xl flex-1 max-w-[260px] px-3 sm:px-4 py-2.5 hover:border-sky-400/70 transition group text-left">
         <div class="flex items-center justify-between">
-          <span class="text-[10px] uppercase tracking-[0.16em] text-sky-300/90 font-mono-num">ШТАБ</span>
-          <span id="dockElectionMini" class="text-[10px] font-mono-num text-slate-400">Выборы: 1994</span>
+          <span class="text-[10px] uppercase tracking-[0.14em] text-sky-300 font-mono-num font-semibold">🇺🇦 УКРАИНА</span>
+          <span id="dockElectionMini" class="text-[10px] font-mono-num text-slate-300">Выборы: 1994</span>
         </div>
-        <div class="font-serif-ed text-sm sm:text-base font-bold text-stone-100 group-hover:text-sky-200 transition mt-0.5">📊 Страна и Связи</div>
-        <div class="text-[11px] text-slate-400 hidden sm:block truncate">Граф связей · Фракции · Графики</div>
+        <div class="font-serif-ed text-sm sm:text-base font-bold text-white group-hover:text-sky-200 transition mt-0.5">Страна и Кабинет</div>
+        <div class="text-[11px] text-slate-300/80 hidden sm:block truncate">24 области · Рада · Семья · Графики</div>
       </button>
 
-      <!-- Центральное шестиугольное ядро: РЕФОРМЫ И РЫЧАГИ -->
-      <button id="dockReforms" class="chamfer-core relative px-6 sm:px-10 py-3 sm:py-3.5 bg-gradient-to-b from-amber-500/25 to-amber-900/40 border border-amber-400/60 hover:from-amber-500/35 hover:to-amber-800/50 transition shadow-[0_0_28px_rgba(212,168,75,0.28)] text-center shrink-0">
-        <div class="text-[10px] uppercase tracking-[0.2em] text-amber-200 font-mono-num font-semibold">ДРЕВО И РЫЧАГИ</div>
-        <div class="font-serif-ed text-base sm:text-lg font-bold text-amber-50 leading-tight mt-0.5">⚡ Реформы</div>
-        <div class="mt-1 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-950/75 border border-amber-400/50 font-mono-num text-xs font-bold text-amber-300">
-          <span>ПК:</span><span id="dockPcValue">12</span>
-        </div>
+      <!-- Центральное сияющее ядро (интуитивный аналог ДНК Plague Inc.) -->
+      <button id="dockReforms" class="plague-core-btn relative w-24 h-24 sm:w-28 sm:h-28 -mb-1 flex flex-col items-center justify-center text-center shrink-0">
+        <span class="text-lg sm:text-xl leading-none">⚡</span>
+        <span class="font-serif-ed text-xs sm:text-sm font-bold text-slate-950 leading-tight mt-0.5">Реформы</span>
+        <span class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-950/85 text-amber-300 font-mono-num text-[11px] font-bold shadow-inner">
+          <span>ПК</span><span id="dockPcValue">12</span>
+        </span>
       </button>
 
-      <!-- Правое крыло: МИР И ИСТОРИЯ -->
-      <button id="dockWorld" class="tactical-glass chamfer-top flex-1 max-w-[230px] px-3 sm:px-4 py-2.5 hover:border-amber-400/60 hover:bg-amber-950/25 transition group text-left">
+      <!-- Правое крыло (как панель Мира и Шкал в Plague Inc.) -->
+      <button id="dockWorld" class="tactical-glass rounded-2xl flex-1 max-w-[260px] px-3 sm:px-4 py-2.5 hover:border-amber-400/70 transition group text-left">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-[10px] uppercase tracking-[0.16em] text-amber-300/90 font-mono-num">ГЕОПОЛИТИКА</span>
-          <span id="dockCasesMini" class="text-[10px] font-mono-num text-slate-400">📜 0/16</span>
+          <span class="text-[10px] uppercase tracking-[0.14em] text-amber-300 font-mono-num font-semibold">🌍 МИР</span>
+          <span id="dockCasesMini" class="text-[10px] font-mono-num text-slate-300">📜 0/16</span>
         </div>
-        <div class="font-serif-ed text-sm sm:text-base font-bold text-stone-100 group-hover:text-amber-200 transition mt-0.5">🌍 Мир и История</div>
-        <!-- Две мини-шкалы Plague Inc. -->
-        <div class="mt-1.5 grid grid-cols-2 gap-1.5">
+        <div class="font-serif-ed text-sm sm:text-base font-bold text-white group-hover:text-amber-200 transition mt-0.5">Дипломатия и Архив</div>
+        <div class="mt-1.5 grid grid-cols-2 gap-2">
           <div>
-            <div class="flex justify-between text-[9px] font-mono-num text-emerald-300"><span>СВЯЗИ</span><span id="dockEuPct">15%</span></div>
-            <div class="h-1 bg-slate-800 rounded-full overflow-hidden"><div id="dockEuBar" class="h-full bg-emerald-400 transition-all" style="width:15%"></div></div>
+            <div class="flex justify-between text-[9px] font-mono-num text-emerald-300 font-semibold"><span>СВЯЗИ</span><span id="dockEuPct">15%</span></div>
+            <div class="h-1.5 bg-slate-900/90 rounded-full overflow-hidden"><div id="dockEuBar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all" style="width:15%"></div></div>
           </div>
           <div>
-            <div class="flex justify-between text-[9px] font-mono-num text-rose-300"><span>РИСК</span><span id="dockThreatPct">35%</span></div>
-            <div class="h-1 bg-slate-800 rounded-full overflow-hidden"><div id="dockThreatBar" class="h-full bg-rose-500 transition-all" style="width:35%"></div></div>
+            <div class="flex justify-between text-[9px] font-mono-num text-rose-300 font-semibold"><span>РИСК</span><span id="dockThreatPct">35%</span></div>
+            <div class="h-1.5 bg-slate-900/90 rounded-full overflow-hidden"><div id="dockThreatBar" class="h-full bg-gradient-to-r from-amber-400 to-rose-500 transition-all" style="width:35%"></div></div>
           </div>
         </div>
       </button>
@@ -420,8 +436,8 @@
   </nav>
 
   <!-- СТАРТОВЫЙ ЭКРАН ВЫБОРА ЭПОХИ (РЕДАКЦИОННЫЙ СТОЛ ДОСЬЕ) -->
-  <div id="startScreen" class="fixed inset-0 z-40 bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-2 sm:p-4">
-    <div class="dossier-surface chamfer w-full max-w-5xl max-h-[95vh] flex flex-col overflow-hidden p-4 sm:p-6 relative">
+  <div id="startScreen" class="fixed inset-0 z-40 bg-gradient-to-t from-slate-950/88 via-slate-950/30 to-slate-950/45 flex items-end sm:items-center justify-center p-2 sm:p-5">
+    <div class="w-full max-w-5xl max-h-[92dvh] flex flex-col overflow-hidden p-4 sm:p-6 rounded-2xl bg-slate-950/72 backdrop-blur-xl border border-sky-300/25 shadow-[0_24px_80px_rgba(0,0,0,0.75)] relative">
       <!-- Верхний заголовок -->
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 border-b border-amber-400/25 pb-3.5 mb-3.5 shrink-0">
         <div>
@@ -465,9 +481,9 @@
     </div>
   </div>
 
-  <!-- ОСНОВНОЕ МОДАЛЬНОЕ ОКНО ДЛЯ ВКЛАДОК ДОКА (СТРАНА / РЕФОРМЫ / МИР) -->
-  <div id="panelModal" class="fixed inset-0 z-30 bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center p-2 sm:p-5">
-    <div class="dossier-surface chamfer w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden">
+  <!-- ВЫДВИЖНАЯ ПАНЕЛЬ УПРАВЛЕНИЯ (Side Drawer на ПК / Bottom Sheet на телефоне) -->
+  <div id="panelModal" class="fixed inset-0 z-30 bg-slate-950/45 backdrop-blur-[2px] hidden items-end sm:items-stretch justify-end p-0 sm:p-3">
+    <div class="dossier-surface chamfer-top sm:chamfer w-full sm:w-[92vw] md:w-[760px] lg:w-[860px] max-h-[86dvh] sm:max-h-full h-auto sm:h-full flex flex-col overflow-hidden toast-enter">
       <!-- Шапка модального окна -->
       <div class="px-4 sm:px-6 py-3.5 border-b border-amber-400/25 flex items-center justify-between gap-3 bg-slate-900/60 shrink-0">
         <div>
@@ -566,12 +582,183 @@ const GEO_NODES = {
   usaGate:  { id: 'usaGate',  name: 'США · НАТО · МВФ', role: 'Трансатлантический мост (Вашингтон 38.88°N, 77.03°W)', coords: [-6.5, 51.5], kind: 'bloc', bloc: 'usa' }
 };
 
+// 27 реальных административных единиц Украины (24 области + АР Крым + Киев + Севастополь)
+const UA_OBLASTS_META = {
+  crimea:          { name: 'АР Крым',                  region: 'south',  profile: 'Порты, туризм, судостроение и энергетика',   match: ['crimea', 'krym'] },
+  sevastopol:      { name: 'Севастополь',              region: 'south',  profile: 'Глубоководные бухты и судоремонт',           match: ['sevastopol'] },
+  luhansk:         { name: 'Луганская область',        region: 'east',   profile: 'Угольная промышленность, химия и металлургия', match: ['luhans', 'lugans'] },
+  donetsk:         { name: 'Донецкая область',         region: 'east',   profile: 'Металлургия, машиностроение и уголь',        match: ['donets'] },
+  zaporizhzhia:    { name: 'Запорожская область',      region: 'east',   profile: 'ЗАЭС, металлургия, авиадвигатели и агро',    match: ['zaporiz'] },
+  kherson:         { name: 'Херсонская область',       region: 'south',  profile: 'Орошаемое земледелие, порты и логистика',    match: ['kherson'] },
+  kharkiv:         { name: 'Харьковская область',      region: 'east',   profile: 'Машиностроение, IT, энергетика и ОПК',       match: ['kharkiv', 'kharkov'] },
+  dnipropetrovsk:  { name: 'Днепропетровская область', region: 'east',   profile: 'Руда, металлургия, ракетостроение и хаб',    match: ['dnipro', 'dnepro'] },
+  sumy:            { name: 'Сумская область',          region: 'center', profile: 'Машиностроение, химия и агросектор',         match: ['sumy', 'sums'] },
+  chernihiv:       { name: 'Черниговская область',     region: 'center', profile: 'Агросектор, деревообработка и транзит',      match: ['chernihiv', 'chernigov'] },
+  kyiv_city:       { name: 'Город Киев',               region: 'center', profile: 'Финансы, управление, IT и штаб-квартиры',    match: ['kyiv city', 'kiev city', 'misto kyiv'] },
+  kyiv:            { name: 'Киевская область',         region: 'center', profile: 'Логистика, промышленность и агрокомплекс',   match: ['kyiv', 'kiev', 'kyyiv'] },
+  zhytomyr:        { name: 'Житомирская область',      region: 'center', profile: 'Добыча, деревообработка и переработка',      match: ['zhytomyr', 'zitomir'] },
+  mykolaiv:        { name: 'Николаевская область',     region: 'south',  profile: 'Судостроение, порты и Южноукраинская АЭС',   match: ['mykolaiv', 'nikolaev'] },
+  odesa:           { name: 'Одесская область',         region: 'south',  profile: 'Главные морские порты, зерно и логистика',   match: ['odesa', 'odessa'] },
+  poltava:         { name: 'Полтавская область',       region: 'center', profile: 'Нефтегазодобыча, ГОКи и агросектор',         match: ['poltav'] },
+  cherkasy:        { name: 'Черкасская область',       region: 'center', profile: 'Агропереработка, химия и ГЭС',               match: ['cherkas'] },
+  kirovohrad:      { name: 'Кировоградская область',   region: 'center', profile: 'Сельхозмашиностроение, уран и агро',         match: ['kirovohrad', 'kirovograd'] },
+  vinnytsia:       { name: 'Винницкая область',        region: 'center', profile: 'Пищевая промышленность и агроэкспорт',       match: ['vinnyts', 'vinnits'] },
+  khmelnytskyi:    { name: 'Хмельницкая область',      region: 'west',   profile: 'Хмельницкая АЭС, агро и логистика',          match: ['khmelnyts', 'khmelnits'] },
+  rivne:           { name: 'Ровенская область',        region: 'west',   profile: 'Ровенская АЭС, химия и лесопереработка',     match: ['rivne', 'rovno'] },
+  volyn:           { name: 'Волынская область',        region: 'west',   profile: 'Приграничная логистика с ЕС и автокомпоненты', match: ['volyn'] },
+  lviv:            { name: 'Львовская область',        region: 'west',   profile: 'Главный западный хаб, IT, логистика и туризм', match: ['lviv', 'lvov'] },
+  ternopil:        { name: 'Тернопольская область',    region: 'west',   profile: 'Агросектор и пищевая переработка',           match: ['ternopil', 'ternopol'] },
+  ivano_frankivsk: { name: 'Ивано-Франковская обл.',   region: 'west',   profile: 'Энергетика (Бурштынская ТЭС), газ и туризм', match: ['ivano'] },
+  zakarpattia:     { name: 'Закарпатская область',     region: 'west',   profile: 'Сухопутные порты ЕС, сборочные заводы',      match: ['zakarpatt', 'transcarpath'] },
+  chernivtsi:      { name: 'Черновицкая область',      region: 'west',   profile: 'Приграничная торговля с Румынией и МСБ',     match: ['chernivts', 'chernovts'] }
+};
+
+function matchOblastKey(props) {
+  const raw = String((props && (props.shapeName || props.name || props.NAME_1 || props.shapeISO)) || '').toLowerCase();
+  if (!raw) return null;
+  if (raw.includes('sevastopol')) return 'sevastopol';
+  if (raw.includes('crimea') || raw.includes('krym')) return 'crimea';
+  if (raw === 'kyiv' || raw.includes('kyiv city') || raw.includes('kiev city') || raw.includes('misto')) return 'kyiv_city';
+  for (const [k, meta] of Object.entries(UA_OBLASTS_META)) {
+    if (k === 'kyiv_city') continue;
+    if (meta.match.some(m => raw.includes(m))) return k;
+  }
+  return null;
+}
+
+// Исторически точная карта доли территории вне контроля Украины (%) по годам и месяцам
+function getOblastOccupationMap(s) {
+  const occ = {};
+  Object.keys(UA_OBLASTS_META).forEach(k => { occ[k] = 0; });
+  if (!s) return occ;
+
+  // В Песочнице 2027+ стартуем с реального состояния конца 2026 года, но игрок может менять линию фронта!
+  if (s.scenarioId === 'sandbox') {
+    const shift = s.countries && s.countries.RUS ? (50 - s.countries.RUS.frontline) * 0.45 : 0;
+    const base2026 = {
+      crimea: 100, sevastopol: 100, luhansk: 99.6, donetsk: 78.1,
+      zaporizhzhia: 74.8, kherson: 72.0, kharkiv: 4.7, sumy: 1.0, dnipropetrovsk: 0.6
+    };
+    Object.entries(base2026).forEach(([k, v]) => {
+      if (s.territoryIntegrity >= 97) occ[k] = 0;
+      else occ[k] = clamp(v + (k === 'crimea' || k === 'sevastopol' ? Math.min(0, shift * 0.5) : shift), 0, 100);
+    });
+    return occ;
+  }
+
+  const y = s.date.year, m = s.date.month;
+  // До марта 2014 года — 100% территории под контролем Украины
+  if (y < 2014 || (y === 2014 && m < 3)) return occ;
+  // Если игрок в кампании 2004 смог предотвратить потерю территорий (territoryIntegrity >= 97)
+  if (s.territoryIntegrity >= 97) return occ;
+
+  // Март 2014 — февраль 2022: Крым 100% + части Донецкой и Луганской областей (~7%)
+  if (y < 2022 || (y === 2022 && m < 2)) {
+    occ.crimea = 100; occ.sevastopol = 100;
+    if (y > 2014 || m >= 5) { occ.donetsk = 34; occ.luhansk = 36; }
+    return occ;
+  }
+
+  // Март 2022 (пик ~27%)
+  if (y === 2022 && m === 3) {
+    Object.assign(occ, { crimea: 100, sevastopol: 100, luhansk: 92, donetsk: 55, zaporizhzhia: 72, kherson: 92, kharkiv: 35, sumy: 45, chernihiv: 55, kyiv: 30, zhytomyr: 12, mykolaiv: 18 });
+    return occ;
+  }
+  // Апрель — август 2022 (освобождение севера, ~20%)
+  if (y === 2022 && m >= 4 && m <= 8) {
+    Object.assign(occ, { crimea: 100, sevastopol: 100, luhansk: 98, donetsk: 56, zaporizhzhia: 73, kherson: 90, kharkiv: 30, mykolaiv: 5 });
+    return occ;
+  }
+  // Сентябрь 2022 — декабрь 2024 (освобождение Харьковщины и правобережья Херсонщины, ~18-19%)
+  if (y < 2025) {
+    Object.assign(occ, { crimea: 100, sevastopol: 100, luhansk: 99, donetsk: 66, zaporizhzhia: 73.5, kherson: 72, kharkiv: 2.5 });
+    return occ;
+  }
+  // 2025 — 2026+ (~19.25–20%)
+  Object.assign(occ, { crimea: 100, sevastopol: 100, luhansk: 99.6, donetsk: 78.1, zaporizhzhia: 74.8, kherson: 72.0, kharkiv: 4.7, sumy: 1.0, dnipropetrovsk: 0.6 });
+  return occ;
+}
+
 const COUNTRY_LABELS_RU = {
   '616': 'Польша', '642': 'Румыния', '792': 'Турция', '276': 'Германия',
   '250': 'Франция', '380': 'Италия', '498': 'Молдова', '112': 'Беларусь',
   '348': 'Венгрия', '703': 'Словакия', '440': 'Литва', '826': 'Британия',
   '100': 'Болгария', '203': 'Чехия', '752': 'Швеция', '246': 'Финляндия'
 };
+
+// Расширенная геополитика Песочницы (13 интерактивных государств на карте)
+const SANDBOX_COUNTRIES_BASE = [
+  { id: 'POL', iso: '616', flag: '🇵🇱', name: 'Польша',         coords: [19.1, 52.0], rel: 12,  power: 68, economy: 74, specialty: 'agro',            note: 'Крупный соседний рынок; торговые и приграничные трения по транзиту.' },
+  { id: 'HUN', iso: '348', flag: '🇭🇺', name: 'Венгрия',        coords: [19.5, 47.2], rel: -28, power: 36, economy: 52, specialty: 'energy',          note: 'Разногласия по энерготранзиту, квотам и региональной политике.' },
+  { id: 'SVK', iso: '703', flag: '🇸🇰', name: 'Словакия',       coords: [19.7, 48.7], rel: -18, power: 30, economy: 48, specialty: 'energy',          note: 'Споры вокруг транзита энергоносителей и сельхозпродукции.' },
+  { id: 'ROU', iso: '642', flag: '🇷🇴', name: 'Румыния',        coords: [24.9, 45.9], rel: 18,  power: 52, economy: 58, specialty: 'agro',            note: 'Дунайские порты, черноморская логистика и конкуренция на аграрном рынке.' },
+  { id: 'MDA', iso: '498', flag: '🇲🇩', name: 'Молдова',        coords: [28.8, 47.0], rel: 16,  power: 18, economy: 28, specialty: 'energy',          note: 'Приграничный сосед, общая электросеть и логистические маршруты.' },
+  { id: 'BLR', iso: '112', flag: '🇧🇾', name: 'Беларусь',       coords: [27.9, 53.7], rel: -62, power: 48, economy: 40, specialty: 'energy',          note: 'Закрытая северная граница и тесный военно-экономический союз с РФ.' },
+  { id: 'RUS', iso: '643', flag: '🇷🇺', name: 'Россия',         coords: [37.6, 55.8], rel: -88, power: 92, economy: 84, specialty: 'energy',          note: 'Высокая напряжённость; ключевой фактор безопасности и энергорынка региона.' },
+  { id: 'DEU', iso: '276', flag: '🇩🇪', name: 'Германия',       coords: [10.4, 51.2], rel: 68,  power: 76, economy: 94, specialty: 'tech',            note: 'Крупнейшая экономика ЕС, финансовая помощь и промышленное партнёрство.' },
+  { id: 'FRA', iso: '250', flag: '🇫🇷', name: 'Франция',        coords: [2.2, 46.6],  rel: 64,  power: 82, economy: 88, specialty: 'defenseIndustry', note: 'Оборонные программы, энергетика и политический вес в Евросоюзе.' },
+  { id: 'GBR', iso: '826', flag: '🇬🇧', name: 'Великобритания', coords: [-1.5, 52.8], rel: 70,  power: 80, economy: 88, specialty: 'defenseIndustry', note: 'Финансовый центр, морское страхование и оборонная кооперация.' },
+  { id: 'TUR', iso: '792', flag: '🇹🇷', name: 'Турция',         coords: [35.2, 39.0], rel: 30,  power: 78, economy: 76, specialty: 'agro',            note: 'Контроль проливов Босфор, торговля зерном и дипломатическое посредничество.' },
+  { id: 'USA', iso: '840', flag: '🇺🇸', name: 'США',            coords: [-6.5, 51.5], rel: 44,  power: 98, economy: 98, specialty: 'tech',            note: 'Глобальный финансовый центр, МВФ, технологии и прагматичный пересмотр программ помощи.', gateway: true },
+  { id: 'CHN', iso: '156', flag: '🇨🇳', name: 'Китай',          coords: [43.5, 42.5], rel: 14,  power: 94, economy: 96, specialty: 'tech',            note: 'Крупнейший импортёр продовольствия и поставщик электроники и оборудования.', gateway: true }
+];
+
+// Кабинет из 3 ключевых министров (разные экономические и дипломатические школы)
+const CABINET_CANDIDATES = {
+  nbu: [
+    { id: 'hawk', name: 'Консервативный монетарист', school: 'Твёрдая гривна', desc: 'Приоритет — низкая инфляция и независимость центробанка. Ставка НБУ на 25% эффективнее гасит цены, но кредиты для бизнеса строже.', tag: '−Инфляция · +Рейтинг' },
+    { id: 'growth', name: 'Сторонник дешёвых кредитов', school: 'Стимул роста', desc: 'Делает ставку на кредитование заводов и занятость (+0.20/мес к ВВП), но инфляция разгоняется быстрее.', tag: '+ВВП · +Риск инфляции' }
+  ],
+  finance: [
+    { id: 'balanced', name: 'Фискальный консерватор', school: 'Баланс бюджета', desc: 'Сокращает утечки и стоимость обслуживания госдолга (+1.8 казна/мес), но сдержан к росту соцрасходов.', tag: '+Казна · −Долг' },
+    { id: 'keynes', name: 'Инвестиционный кейнсианец', school: 'Госинвестиции', desc: 'Усиливает отдачу от вложений в сектора и соцподдержку (+0.22/мес ВВП, +0.35 доверие), но бюджет расходуется быстрее (−1.5 казна/мес).', tag: '+ВВП · +Доверие · −Казна' }
+  ],
+  foreign: [
+    { id: 'pragmatist', name: 'Прагматичный многовекторник', school: 'Баланс интересов', desc: 'Снижает внешнее трение со всеми соседями (−0.25% риск/мес) и ускоряет торговые сделки с Азией и СНГ.', tag: '−Риск · +Торговля' },
+    { id: 'euro', name: 'Западный интегратор', school: 'Стандарты ЕС', desc: 'Ускоряет рост связей с ЕС и США (+0.40/мес) и приток технологий.', tag: '+ЕС/США · +Технологии' }
+  ]
+};
+
+// Национальные мегапроекты с видимым прогрессом на карте
+const MEGAPROJECTS = [
+  { id: 'mp_npp_grid', minYear: 1991, name: 'Модернизация АЭС и энергомостов', months: 8, cost: 14, pc: 6, city: 'dnipro',
+    desc: 'Обновление атомных энергоблоков и магистральных ЛЭП снижает энергозависимость страны.',
+    rewardText: '+16 Энергетика · +6 ВВП · +3 Казна/мес навсегда',
+    apply: s => { s.sectors.energy = Math.min(100, s.sectors.energy + 16); s.gdp += 6; } },
+  { id: 'mp_south_ports', minYear: 1993, name: 'Глубоководные зерновые терминалы Юга', months: 7, cost: 12, pc: 5, city: 'odesa',
+    desc: 'Новые портовые комплексы и элеваторы превращают Украину в одного из мировых лидеров экспорта продовольствия.',
+    rewardText: '+16 Агро · +5 ВВП · +10 Азия/Юг',
+    apply: s => { s.sectors.agro = Math.min(100, s.sectors.agro + 16); s.gdp += 5; s.blocs.globalSouth.rel = Math.min(100, s.blocs.globalSouth.rel + 10); } },
+  { id: 'mp_tech_park', minYear: 2000, name: 'Национальный IT-кластер и оптоволокно', months: 7, cost: 13, pc: 6, city: 'kyiv',
+    desc: 'Создание инженерных и IT-центров в Киеве, Харькове и Львове диверсифицирует экспорт.',
+    rewardText: '+18 Технологии/IT · +7 ВВП · Защита от сырьевой ловушки',
+    apply: s => { s.sectors.tech = Math.min(100, s.sectors.tech + 18); s.gdp += 7; } },
+  { id: 'mp_euro_rail', minYear: 2014, name: 'Скоростная евроколея 1435 мм (Львов — Киев)', months: 9, cost: 18, pc: 8, city: 'lviv',
+    desc: 'Прямое железнодорожное сообщение европейского стандарта ускоряет экспорт и логистику.',
+    rewardText: '+9 ВВП · +12 Запад · +10% Междунар. связи',
+    apply: s => { s.gdp += 9; s.euIntegrationProgress = Math.min(100, s.euIntegrationProgress + 10); if (s.regions) s.regions.west.output = Math.min(100, s.regions.west.output + 12); } },
+  { id: 'mp_defense_shield', minYear: 2022, name: 'Автономный кластер ПВО и БПЛА', months: 8, cost: 16, pc: 7, city: 'kharkiv',
+    desc: 'Серийное производство собственных систем ПВО, РЭБ и беспилотников нового поколения.',
+    rewardText: '+18 ОПК · +14 Обороноспособность · −10% Риск',
+    apply: s => { s.sectors.defenseIndustry = Math.min(100, s.sectors.defenseIndustry + 18); s.securityPower = Math.min(100, s.securityPower + 14); s.externalThreat = Math.max(5, s.externalThreat - 10); } }
+];
+
+function createSandboxCountries() {
+  const map = {};
+  SANDBOX_COUNTRIES_BASE.forEach(c => {
+    map[c.id] = {
+      ...c,
+      pact: false,
+      alliance: false,
+      trade: null, // null | 'agro' | 'energy' | 'tech' | 'defenseIndustry'
+      sanctions: c.id === 'RUS' || c.id === 'BLR',
+      atWar: false,
+      frontline: 50,
+      warMonths: 0
+    };
+  });
+  return map;
+}
 
 const EU_ISO_SET = new Set(['276','250','616','642','380','724','528','056','203','348','040','752','246','208','100','300','703','191','440','428','233','372','620','705']);
 
@@ -697,13 +884,13 @@ const SCENARIOS = [
   },
   {
     id: 'sandbox',
-    years: '2026+',
-    title: 'Песочница: Архитектор современной Украины',
-    subtitle: 'Свободная макросимуляция с динамическими мировыми циклами',
-    brief: 'Современная Украина в турбулентной мировой экономике: торговые войны держав, скачки цен на чипы, энергоносители и зерно, выборы и постоянный выбор между быстрым ростом и устойчивостью институтов.',
-    goalText: 'Достичь ВВП ≥ 140, кредитного рейтинга A или выше, международных связей ≥ 75% и сохранить полный суверенитет.',
-    startDate: { year: 2026, month: 1, day: 1 },
-    endYear: 2034,
+    years: '2027+',
+    title: 'Песочница: Свободная стратегия (с 1 января 2027)',
+    subtitle: 'Без исторических рамок: 13 государств, мегапроекты, дипломатия, торговля и войны',
+    brief: 'Новый год, 1 января 2027 года — свободное будущее без привязки к прошлому. Взаимодействуйте с 13 государствами на карте, стройте мегапроекты, формируйте кабинет министров и отвечайте на живые мировые кризисы.',
+    goalText: 'Достичь ВВП ≥ 140, кредитного рейтинга A или выше, международных связей ≥ 75% и сохранить суверенитет.',
+    startDate: { year: 2027, month: 1, day: 1 },
+    endYear: 2036,
     electionEveryYears: 4,
     initial: {
       politicalCapital: 20, gdp: 105, treasury: 44, debt: 52, inflation: 6.2,
@@ -712,7 +899,7 @@ const SCENARIOS = [
       tradePolicy: 'balanced', diplomacyStance: 'eu_path',
       sectors: { agro: 74, energy: 62, tech: 76, defenseIndustry: 68 },
       happiness: 64, factions: { society: 64, business: 66, military: 72, partners: 72 },
-      euIntegrationProgress: 58, externalThreat: 55, territoryIntegrity: 100, securityPower: 70,
+      euIntegrationProgress: 58, externalThreat: 55, territoryIntegrity: 82, securityPower: 70,
       blocs: { eu: { rel: 76, pact: true }, usa: { rel: 74, pact: true }, eastAggressor: { rel: 8, hostility: 84 }, globalSouth: { rel: 58, pact: false } },
       purchasedReforms: ['prozorro', 'diia', 'nbu_independence']
     }
@@ -1981,9 +2168,15 @@ let bubbleIdCounter = 1;
 // Картографические данные и интерактивная камера (Zoom / Pan / Pinch)
 let worldGeo = null;
 let uaFeature = null;
+let uaOblastsGeo = null;
+let hatchPattern = null;
 let projection = null;
 let mapParticles = [];
+let floatingTexts = [];
+let popBursts = []; // Эффект разлёта искр при лопании пузыря // Всплывающие цифры дохода над городами (Victoria 3 / Civ стиль)
 let mapCam = { k: 1.0, x: 0, y: 0 };
+let camTarget = { k: 1.0, x: 0, y: 0 };
+let mapLens = 'diplomacy';
 let pointerState = { dragging: false, moved: false, startX: 0, startY: 0, camStartX: 0, camStartY: 0, pinchDist: 0, pinchK: 1, pinchMidX: 0, pinchMidY: 0 };
 let tutorialStep = -1;
 let tutorialDone = false;
@@ -2104,7 +2297,14 @@ function createInitialState(scenarioId, diffId) {
       west:   { name: 'Запад (Львов и Карпаты)',   profile: 'Приграничная торговля, малый бизнес и хабы',    taxWeight: 0.16, output: 54, mood: 64 }
     },
     unlockStage: sc.id === '1991' ? 1 : 4,
-    pendingFollowups: [], // В 1991 году модули открываются пошагово за первые 4 месяца
+    pendingFollowups: [],
+    countries: sc.id === 'sandbox' ? createSandboxCountries() : null,
+    warExhaustion: 0,
+    lastAiDiploMonth: 0,
+    cabinet: { nbu: 'hawk', finance: 'balanced', foreign: 'pragmatist' },
+    activeMegaproject: null,
+    completedMegaprojects: [],
+    chronicle: [{ year: sc.startDate.year, date: formatDate(sc.startDate), title: `Старт кампании (${sc.years})`, choice: sc.title, historicalFact: sc.brief, isAlt: false }], // В 1991 году модули открываются пошагово за первые 4 месяца
     monthsElapsed: 0,
     lastDynamicMonth: 0,
     historyCharts: {
@@ -2227,7 +2427,15 @@ function computeMonthlyPreview(s) {
   const shadowPenalty = s.taxRate > 38 ? Math.pow((s.taxRate - 38) / 17, 1.55) * 0.42 : 0;
   const effTax = (s.taxRate / 100) * (1 - shadowPenalty);
   const sectorAvg = (s.sectors.agro + s.sectors.energy + s.sectors.tech + s.sectors.defenseIndustry) / 4;
-  const exportBonus = (s.sectors.agro / 100) * s.marketPrices.food * 3.8
+  let sandboxTradeRev = 0;
+  let sandboxWarCost = 0;
+  if (s.countries) {
+    Object.values(s.countries).forEach(c => {
+      if (c.trade) sandboxTradeRev += 1.9 + (c.economy / 100) * 1.6;
+      if (c.atWar) sandboxWarCost += 5.5 + (c.power / 100) * 3.5;
+    });
+  }
+  const exportBonus = sandboxTradeRev + (s.sectors.agro / 100) * s.marketPrices.food * 3.8
     + (s.sectors.tech / 100) * s.marketPrices.tech * 3.2
     + (s.purchasedReforms.includes('sea_corridor') ? 3.2 : 0)
     + (s.purchasedReforms.includes('prozorro') ? 2.0 : 0) + (s.purchasedReforms.includes('customs_tax_91') ? 2.2 : 0);
@@ -2236,10 +2444,13 @@ function computeMonthlyPreview(s) {
   const localShare = (s.localTaxShare != null ? s.localTaxShare : 25) / 100;
   // Часть налогов остаётся в громадах: меньше напрямую в центр, но выше рост ВВП и лояльность регионов
   const centerRetention = 1 - (localShare - 0.20) * 0.42;
-  const revenue = (s.gdp * effTax * 0.95 * centerRetention) + exportBonus;
+  const cab = s.cabinet || { nbu: 'hawk', finance: 'balanced', foreign: 'pragmatist' };
+  const cabCash = cab.finance === 'balanced' ? 1.8 : -1.5;
+  const mpCash = (s.completedMegaprojects && s.completedMegaprojects.includes('mp_npp_grid')) ? 3.0 : 0;
+  const revenue = (s.gdp * effTax * 0.95 * centerRetention) + exportBonus + Math.max(0, cabCash) + mpCash;
   const debtRate = Math.max(0.015, ratingInterestRate(s.creditRating) - (s.purchasedReforms.includes('imf_eff') ? 0.015 : 0));
   const debtService = (s.debt * debtRate) / 12;
-  const expenses = s.socialSpend + s.militarySpend + debtService + energyImportCost;
+  const expenses = s.socialSpend + s.militarySpend + debtService + energyImportCost + sandboxWarCost + Math.max(0, -cabCash);
   const balance = revenue - expenses;
 
   const realRate = s.interestRate - s.inflation;
@@ -2255,13 +2466,15 @@ function computeMonthlyPreview(s) {
   if (localShare >= 0.32) gdpDelta += (localShare - 0.28) * 0.9;
   if (s.tradePolicy === 'protectionist') gdpDelta += 0.12;
   if (s.tradePolicy === 'free') gdpDelta += 0.14;
+  if (cab.nbu === 'growth') gdpDelta += 0.20;
+  if (cab.finance === 'keynes') gdpDelta += 0.22;
   if (s.purchasedReforms.includes('land_market')) gdpDelta += 0.24;
   if (s.purchasedReforms.includes('judicial_reform')) gdpDelta += 0.35;
   if (s.purchasedReforms.includes('euro_rail')) gdpDelta += 0.28;
   if (s.externalThreat > 75 && s.securityPower < 55) gdpDelta -= 0.7;
 
   // Инфляция
-  const nbuEff = s.purchasedReforms.includes('inflation_targeting') ? 1.35 : 1.0;
+  const nbuEff = (s.purchasedReforms.includes('inflation_targeting') ? 1.35 : 1.0) * (cab.nbu === 'hawk' ? 1.25 : 0.85);
   let infDelta = -realRate * 0.16 * nbuEff;
   if (s.worldCycle === 'stagflation') infDelta += 0.7;
   if (s.worldCycle === 'boom') infDelta += 0.35;
@@ -2565,6 +2778,33 @@ function runMonthlyMacroTick() {
   if (S.diploCooldowns) {
     Object.keys(S.diploCooldowns).forEach(k => { if (S.diploCooldowns[k] > 0) S.diploCooldowns[k] -= 1; });
   }
+  if (S.activeMegaproject) {
+    S.activeMegaproject.progress += 1;
+    if (S.activeMegaproject.progress >= S.activeMegaproject.total) {
+      const mp = MEGAPROJECTS.find(x => x.id === S.activeMegaproject.id);
+      if (mp) {
+        if (!S.completedMegaprojects) S.completedMegaprojects = [];
+        S.completedMegaprojects.push(mp.id);
+        mp.apply(S);
+        SoundFX.reform();
+        pushNews(`МЕГАПРОЕКТ ЗАВЕРШЁН: «${mp.name}» введён в эксплуатацию!`, mp.rewardText);
+        pushCausal(`Завершён мегапроект: ${mp.name}`, mp.rewardText, 'good');
+        showToast(`🏗️ Мегапроект «${mp.name}» завершён!`, 'emerald');
+      }
+      S.activeMegaproject = null;
+    }
+  }
+  if (S.cabinet) {
+    if (S.cabinet.finance === 'keynes') S.happiness = clamp(S.happiness + 0.35, 0, 100);
+    if (S.cabinet.foreign === 'pragmatist') S.externalThreat = clamp(S.externalThreat - 0.25, 5, 100);
+    if (S.cabinet.foreign === 'euro') S.blocs.eu.rel = clamp(S.blocs.eu.rel + 0.4, 0, 100);
+  }
+
+  // Ежемесячный тик расширенной Песочницы: торговля, войны, фронты и ИИ стран
+  if (S.countries) {
+    runSandboxCountriesTick();
+  }
+
   // Эхо принятых решений: разбор последствий спустя 3 месяца
   if (S.pendingFollowups && S.pendingFollowups.length) {
     for (let i = S.pendingFollowups.length - 1; i >= 0; i--) {
@@ -2577,10 +2817,317 @@ function runMonthlyMacroTick() {
       }
     }
   }
+  // Живые всплывающие цифры дохода над городами на карте
+  if (p.revenue > 0) {
+    spawnFloatingMapText(GEO_NODES.kyiv.coords, `+${(p.revenue * 0.3).toFixed(1)} 💰`, '#fbbf24');
+    spawnFloatingMapText(GEO_NODES.odesa.coords, `+${(S.sectors.agro * 0.03).toFixed(1)} 🌾`, '#6ee7b7');
+  }
   saveGameAuto();
   // Проверка условий поражения и победы
   checkWinLoss();
   renderAllUI();
+}
+
+function runSandboxCountriesTick() {
+  if (!S || !S.countries) return;
+  let activeWars = 0;
+  let alliedBonus = 0;
+  Object.values(S.countries).forEach(c => {
+    if (c.alliance && !c.atWar) alliedBonus += c.power * 0.14;
+    if (c.trade && !c.atWar) {
+      S.sectors[c.trade] = clamp(S.sectors[c.trade] + 0.35, 0, 100);
+      c.rel = clamp(c.rel + 0.4, -100, 100);
+    }
+    if (c.sanctions) {
+      c.rel = clamp(c.rel - 0.5, -100, 100);
+    }
+  });
+
+  // Расчёт активных войн и линии фронта
+  Object.values(S.countries).forEach(c => {
+    if (!c.atWar) return;
+    activeWars += 1;
+    c.warMonths += 1;
+    const uaPower = S.securityPower * 0.85 + S.militarySpend * 1.15 + S.sectors.defenseIndustry * 0.35 + alliedBonus;
+    const enemyPower = c.power * (c.sanctions ? 0.92 : 1.0) + (Math.random() - 0.5) * 14;
+    const delta = clamp((uaPower - enemyPower) * 0.16, -7, 7);
+    c.frontline = clamp(c.frontline + delta, 0, 100);
+
+    S.happiness = clamp(S.happiness - 0.85, 0, 100);
+    S.warExhaustion = clamp((S.warExhaustion || 0) + 3.5, 0, 100);
+
+    if (c.frontline < 22) {
+      S.territoryIntegrity = Math.max(0, S.territoryIntegrity - 3.5);
+      pushNews(`ФРОНТ (${c.name}): давление на оборону усилилось (${Math.round(c.frontline)}%).`, 'Увеличьте оборонный бюджет, привлеките союзников или начните мирные переговоры.');
+    } else if (c.frontline >= 86) {
+      pushNews(`ФРОНТ (${c.name}): стратегический перевес Украины (${Math.round(c.frontline)}%).`, 'Откройте досье страны на карте, чтобы продиктовать выгодные условия мира.');
+    }
+  });
+
+  if (activeWars === 0) {
+    S.warExhaustion = Math.max(0, (S.warExhaustion || 0) - 4);
+  }
+
+  // Живой ИИ государств: каждые 4 месяца случайная страна выходит с инициативой
+  if (S.monthsElapsed - (S.lastAiDiploMonth || 0) >= 4 && Math.random() < 0.55) {
+    S.lastAiDiploMonth = S.monthsElapsed;
+    triggerSandboxAiProposal();
+  }
+}
+
+function triggerSandboxAiProposal() {
+  if (!S || !S.countries) return;
+  const list = Object.values(S.countries);
+  const candidates = list.filter(c => !c.atWar);
+  if (!candidates.length) return;
+  const c = candidates[Math.floor(Math.random() * candidates.length)];
+
+  if (c.rel >= 20 && !c.trade) {
+    const secMap = { agro: 'агропродукции', energy: 'энергоресурсам', tech: 'технологиям', defenseIndustry: 'промышленности и ОПК' };
+    openEventModal({
+      id: 'ai_trade_' + c.id + '_' + S.monthsElapsed,
+      tag: `ДИПЛОМАТИЧЕСКАЯ НОТА · ${c.flag} ${c.name.toUpperCase()}`,
+      title: `${c.name} предлагает торговый контракт`,
+      desc: [
+        `Министерство торговли (${c.name}) направило официальное предложение о долгосрочном контракте по ${secMap[c.specialty]}. Сделка увеличит экспортную выручку и укрепит двусторонние связи.`
+      ],
+      history: 'Двусторонние торговые соглашения формируют устойчивую валютную выручку и снижают зависимость от колебаний на одном рынке.',
+      choices: [
+        {
+          label: `Подписать контракт (${c.flag} ${c.name})`,
+          hint: 'Ежемесячный доход в казну, рост профильного сектора и +10 к отношениям.',
+          tags: ['+Доход/мес', '+10 Отношения', '+4 Сектор'],
+          effect: s => {
+            const t = s.countries[c.id];
+            if (t) { t.trade = c.specialty; t.rel = clamp(t.rel + 10, -100, 100); }
+            s.sectors[c.specialty] = Math.min(100, s.sectors[c.specialty] + 4);
+          }
+        },
+        {
+          label: 'Вежливо отклонить предложение',
+          hint: 'Сохраняет текущие квоты без обязательств.',
+          tags: ['−4 Отношения'],
+          effect: s => { const t = s.countries[c.id]; if (t) t.rel = clamp(t.rel - 4, -100, 100); }
+        }
+      ]
+    });
+  } else if (c.rel <= -10 && c.rel > -75) {
+    openEventModal({
+      id: 'ai_friction_' + c.id + '_' + S.monthsElapsed,
+      tag: `ПОГРАНИЧНЫЙ И ТОРГОВЫЙ СПОР · ${c.flag} ${c.name.toUpperCase()}`,
+      title: `Торговые трения с государством ${c.name}`,
+      desc: [
+        `Между Киевом и столицей страны ${c.name} обострились разногласия по таможенным квотам и транзиту. От вашей реакции зависит, перерастёт ли спор в санкции или удастся выйти на прагматичную сделку.`
+      ],
+      history: 'Соседние государства регулярно сталкиваются с конфликтом интересов в торговле и транзите; компромиссные квоты обычно дешевле торговых войн.',
+      choices: [
+        {
+          label: 'Пойти на прагматичный компромисс по квотам',
+          hint: 'Снимает напряжённость и восстанавливает рабочий диалог.',
+          tags: ['+14 Отношения', '−4 Казна', '−3% Риск'],
+          effect: s => { const t = s.countries[c.id]; if (t) t.rel = clamp(t.rel + 14, -100, 100); s.treasury = Math.max(0, s.treasury - 4); s.externalThreat = Math.max(5, s.externalThreat - 3); }
+        },
+        {
+          label: 'Ответить жёсткими встречными пошлинами',
+          hint: 'Защищает внутренних производителей, но ухудшает отношения.',
+          tags: ['−12 Отношения', '+4 Бизнес', '+3 ПК'],
+          effect: s => { const t = s.countries[c.id]; if (t) t.rel = clamp(t.rel - 12, -100, 100); s.factions.business += 4; s.politicalCapital = Math.min(99, s.politicalCapital + 3); }
+        }
+      ]
+    });
+  }
+}
+
+function openCountryDossier(countryId) {
+  if (!S || !S.countries || !S.countries[countryId]) return;
+  const c = S.countries[countryId];
+  const secNames = getEraProfile(S.date.year).sectors;
+  const statusBadges = [
+    c.atWar ? '<span class="px-2 py-0.5 rounded bg-rose-500/25 border border-rose-500/50 text-rose-200 font-mono-num text-[10px]">⚔️ ВОЙНА</span>' : '',
+    c.alliance ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 font-mono-num text-[10px]">🛡️ СОЮЗ</span>' : '',
+    c.pact ? '<span class="px-2 py-0.5 rounded bg-sky-500/20 border border-sky-400/50 text-sky-200 font-mono-num text-[10px]">🕊 НЕНАПАДЕНИЕ</span>' : '',
+    c.trade ? `<span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-200 font-mono-num text-[10px]">📦 КОНТРАКТ: ${secNames[c.trade]}</span>` : '',
+    c.sanctions ? '<span class="px-2 py-0.5 rounded bg-slate-800 border border-rose-400/40 text-rose-300 font-mono-num text-[10px]">🚫 САНКЦИИ</span>' : ''
+  ].filter(Boolean).join(' ');
+
+  const relCol = c.rel >= 35 ? 'text-emerald-300' : c.rel <= -25 ? 'text-rose-400' : 'text-amber-300';
+
+  const warBlock = c.atWar ? `
+    <div class="p-3 rounded bg-rose-950/50 border border-rose-500/45 space-y-2">
+      <div class="flex justify-between text-xs font-mono-num">
+        <span class="text-rose-200 font-semibold">⚔️ Линия фронта (месяц ${c.warMonths})</span>
+        <span class="font-bold text-amber-200">${Math.round(c.frontline)}%</span>
+      </div>
+      <div class="h-2.5 bg-slate-900 rounded-full overflow-hidden border border-rose-500/30">
+        <div class="h-full bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-400 transition-all" style="width:${Math.round(c.frontline)}%"></div>
+      </div>
+      <div class="text-[11px] text-rose-100/90">Усталость от войны: ${Math.round(S.warExhaustion || 0)}% · Расход: ~${(5.5 + c.power * 0.035).toFixed(1)}/мес</div>
+    </div>
+  ` : '';
+
+  const html = `
+    <div class="space-y-2.5">
+      <div class="flex flex-wrap gap-1.5">${statusBadges || '<span class="text-[11px] font-mono-num text-slate-400">Обычные дипломатические отношения</span>'}</div>
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="p-2 rounded bg-slate-900/80 border border-slate-800">
+          <div class="text-[10px] text-slate-400">Отношения</div>
+          <div class="font-mono-num text-sm font-bold ${relCol}">${c.rel > 0 ? '+' : ''}${Math.round(c.rel)}</div>
+        </div>
+        <div class="p-2 rounded bg-slate-900/80 border border-slate-800">
+          <div class="text-[10px] text-slate-400">Воен. мощь</div>
+          <div class="font-mono-num text-sm font-bold text-stone-100">${c.power}</div>
+        </div>
+        <div class="p-2 rounded bg-slate-900/80 border border-slate-800">
+          <div class="text-[10px] text-slate-400">Экономика</div>
+          <div class="font-mono-num text-sm font-bold text-sky-300">${c.economy}</div>
+        </div>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">${c.note}</p>
+      ${warBlock}
+    </div>
+  `;
+
+  const actions = [];
+  if (!c.atWar) {
+    actions.push({
+      label: '🤝 Улучшить отношения (+14 · 3 ПК)',
+      onClick: () => {
+        if (S.politicalCapital < 3) return showToast('Нужно 3 ПК', 'crimson');
+        SoundFX.click();
+        S.politicalCapital -= 3;
+        c.rel = clamp(c.rel + 14, -100, 100);
+        showToast(`${c.flag} ${c.name}: отношения улучшены (${c.rel > 0 ? '+' : ''}${Math.round(c.rel)})`, 'emerald');
+        saveGameAuto(); renderAllUI(); openCountryDossier(c.id);
+      }
+    });
+    if (!c.trade) {
+      actions.push({
+        label: `📦 Торговый контракт (${secNames[c.specialty]} · 3 ПК)`,
+        onClick: () => {
+          if (c.rel < -15) return showToast('Отношения слишком низкие для контракта (нужно ≥ −15)', 'crimson');
+          if (S.politicalCapital < 3) return showToast('Нужно 3 ПК', 'crimson');
+          SoundFX.reform();
+          S.politicalCapital -= 3;
+          c.trade = c.specialty;
+          c.rel = clamp(c.rel + 10, -100, 100);
+          pushNews(`Подписан торговый контракт: Украина — ${c.name}.`, `Контракт приносит ежемесячную экспортную выручку и развивает сектор «${secNames[c.specialty]}».`);
+          showToast(`📦 Контракт с ${c.name} подписан!`, 'emerald');
+          saveGameAuto(); renderAllUI(); openCountryDossier(c.id);
+        }
+      });
+    }
+    if (!c.pact && !c.alliance) {
+      actions.push({
+        label: '🕊 Пакт о ненападении (4 ПК)',
+        onClick: () => {
+          if (c.rel < 0) return showToast('Для пакта нужны отношения ≥ 0', 'crimson');
+          if (S.politicalCapital < 4) return showToast('Нужно 4 ПК', 'crimson');
+          SoundFX.reform();
+          S.politicalCapital -= 4;
+          c.pact = true;
+          c.rel = clamp(c.rel + 8, -100, 100);
+          S.externalThreat = Math.max(5, S.externalThreat - 4);
+          showToast(`🕊 Пакт о ненападении с ${c.name} заключён`, 'sky');
+          saveGameAuto(); renderAllUI(); openCountryDossier(c.id);
+        }
+      });
+    }
+    if (!c.alliance) {
+      actions.push({
+        label: '🛡️ Оборонный союз (7 ПК)',
+        onClick: () => {
+          if (c.rel < 55) return showToast('Для союза нужны отношения ≥ +55', 'crimson');
+          if (S.politicalCapital < 7) return showToast('Нужно 7 ПК', 'crimson');
+          SoundFX.reform();
+          S.politicalCapital -= 7;
+          c.alliance = true;
+          c.pact = true;
+          c.rel = clamp(c.rel + 12, -100, 100);
+          S.securityPower = Math.min(100, S.securityPower + 6);
+          pushNews(`СОЮЗ: Украина и ${c.name} подписали договор о взаимной обороне!`, 'Союзник усиливает ваш оборонный потенциал и сдерживание в конфликтах.');
+          showToast(`🛡️ Оборонный союз с ${c.name}!`, 'emerald');
+          saveGameAuto(); renderAllUI(); openCountryDossier(c.id);
+        }
+      });
+    }
+    actions.push({
+      label: c.sanctions ? '🔓 Снять санкции (2 ПК)' : '🚫 Ввести санкции (2 ПК)',
+      onClick: () => {
+        if (S.politicalCapital < 2) return showToast('Нужно 2 ПК', 'crimson');
+        SoundFX.click();
+        S.politicalCapital -= 2;
+        c.sanctions = !c.sanctions;
+        if (c.sanctions) { c.trade = null; c.rel = clamp(c.rel - 18, -100, 100); showToast(`🚫 Введены санкции против ${c.name}`, 'crimson'); }
+        else { c.rel = clamp(c.rel + 12, -100, 100); showToast(`🔓 Санкции против ${c.name} сняты`, 'sky'); }
+        saveGameAuto(); renderAllUI(); openCountryDossier(c.id);
+      }
+    });
+    actions.push({
+      label: '⚔️ Объявить войну',
+      onClick: () => {
+        SoundFX.alertRed();
+        c.atWar = true;
+        c.alliance = false;
+        c.pact = false;
+        c.trade = null;
+        c.rel = -100;
+        c.frontline = 50;
+        c.warMonths = 1;
+        S.externalThreat = Math.min(100, S.externalThreat + 18);
+        pushNews(`ВОЕННЫЙ КОНФЛИКТ: Украина и ${c.name} перешли к открытым боевым действиям!`, 'Следите за линией фронта в досье страны и управляйте оборонным бюджетом.');
+        showToast(`⚔️ Начался военный конфликт с ${c.name}`, 'crimson');
+        saveGameAuto(); renderAllUI(); openCountryDossier(c.id);
+      }
+    });
+  } else {
+    actions.push({
+      label: '🕊 Предложить перемирие (статус-кво)',
+      onClick: () => {
+        if (c.frontline < 40 && Math.random() < 0.5) return showToast(`${c.name} отклонила перемирие на равных (укрепите фронт ≥ 40%)`, 'crimson');
+        SoundFX.reform();
+        c.atWar = false;
+        c.rel = -35;
+        c.warMonths = 0;
+        S.externalThreat = Math.max(10, S.externalThreat - 12);
+        pushNews(`ПЕРЕМИРИЕ: боевые действия с государством ${c.name} остановлены.`, 'Стороны перешли к дипломатическому урегулированию.');
+        showToast(`🕊 Перемирие с ${c.name} подписано`, 'emerald');
+        saveGameAuto(); renderAllUI(); openCountryDossier(c.id);
+      }
+    });
+    if (c.frontline >= 62) {
+      actions.push({
+        label: '🏆 Продиктовать мир (+25 казна, репарации)',
+        onClick: () => {
+          SoundFX.reform();
+          c.atWar = false;
+          c.rel = -20;
+          c.warMonths = 0;
+          S.treasury += 25;
+          S.happiness = Math.min(100, S.happiness + 10);
+          S.territoryIntegrity = Math.min(100, S.territoryIntegrity + 8);
+          pushNews(`МИРНЫЙ ДОГОВОР: ${c.name} приняла условия Украины и выплачивает компенсации.`, 'Казна пополнена на +25, доверие граждан выросло.');
+          showToast(`🏆 Победный мир с ${c.name}! (+25 казна)`, 'emerald');
+          saveGameAuto(); renderAllUI(); openCountryDossier(c.id);
+        }
+      });
+    } else {
+      actions.push({
+        label: '📄 Компромиссный мир (−12 казна)',
+        onClick: () => {
+          SoundFX.click();
+          c.atWar = false;
+          c.rel = -25;
+          c.warMonths = 0;
+          S.treasury = Math.max(0, S.treasury - 12);
+          S.externalThreat = Math.max(10, S.externalThreat - 10);
+          showToast(`📄 Подписан компромиссный мир с ${c.name}`, 'sky');
+          saveGameAuto(); renderAllUI(); openCountryDossier(c.id);
+        }
+      });
+    }
+  }
+
+  showContextCard(`ДИПЛОМАТИЧЕСКОЕ ДОСЬЕ · ${c.id}`, `${c.flag} ${c.name}`, html, actions);
 }
 
 function checkHistoricalEvents() {
@@ -2737,7 +3284,19 @@ function maybeSpawnBubble() {
   }
 }
 
+function spawnPopBurst(px, py, color) {
+  for (let i = 0; i < 14; i++) {
+    const ang = (Math.PI * 2 * i) / 14 + Math.random() * 0.3;
+    const spd = 1.4 + Math.random() * 2.6;
+    popBursts.push({ x: px, y: py, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, r: 2.5 + Math.random() * 2.5, color, life: 1.0 });
+  }
+}
+
 function handleBubbleClick(b) {
+  if (b._px != null) {
+    const col = b.type === 'pc' ? '#fbbf24' : b.type === 'diplomacy' ? '#38bdf8' : '#fb7185';
+    spawnPopBurst(b._px, b._py, col);
+  }
   S.mapBubbles = S.mapBubbles.filter(x => x.id !== b.id);
   if (b.type === 'pc') {
     SoundFX.popGold();
@@ -2790,22 +3349,64 @@ function isRussiaFeature(f) {
 }
 
 async function loadWorldAtlas() {
-  const urls = [
+  const worldUrls = [
     'https://cdn.jsdelivr.net/npm/visionscarto-world-atlas@1/world/50m.json',
     'https://cdn.jsdelivr.net/npm/visionscarto-world-atlas@1/world/110m.json',
     'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json'
   ];
-  for (const url of urls) {
-    try {
-      const res = await fetch(url);
-      if (!res.ok) continue;
-      const topo = await res.json();
-      worldGeo = topojson.feature(topo, topo.objects.countries);
-      uaFeature = worldGeo.features.find(isUkraineFeature);
-      return;
-    } catch (_) {}
-  }
-  worldGeo = null;
+  const ukrUrls = [
+    'https://cdn.jsdelivr.net/gh/wmgeolab/geoBoundaries@9469f09/releaseData/gbOpen/UKR/ADM1/geoBoundaries-UKR-ADM1_simplified.geojson',
+    'https://raw.githubusercontent.com/wmgeolab/geoBoundaries/9469f09/releaseData/gbOpen/UKR/ADM1/geoBoundaries-UKR-ADM1_simplified.geojson'
+  ];
+
+  const loadW = (async () => {
+    for (const url of worldUrls) {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) continue;
+        const topo = await res.json();
+        worldGeo = topojson.feature(topo, topo.objects.countries);
+        uaFeature = worldGeo.features.find(isUkraineFeature);
+        return;
+      } catch (_) {}
+    }
+  })();
+
+  const loadU = (async () => {
+    for (const url of ukrUrls) {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) continue;
+        const geo = await res.json();
+        if (geo && geo.features && geo.features.length > 10) {
+          geo.features.forEach(f => { f._oblastKey = matchOblastKey(f.properties); });
+          uaOblastsGeo = geo;
+          return;
+        }
+      } catch (_) {}
+    }
+  })();
+
+  await Promise.all([loadW, loadU]);
+}
+
+function getHatchPattern(ctx) {
+  if (hatchPattern) return hatchPattern;
+  const pCanvas = document.createElement('canvas');
+  pCanvas.width = 10; pCanvas.height = 10;
+  const pCtx = pCanvas.getContext('2d');
+  pCtx.strokeStyle = 'rgba(244, 63, 94, 0.55)';
+  pCtx.lineWidth = 2;
+  pCtx.beginPath();
+  pCtx.moveTo(0, 10); pCtx.lineTo(10, 0);
+  pCtx.stroke();
+  hatchPattern = ctx.createPattern(pCanvas, 'repeat');
+  return hatchPattern;
+}
+
+function spawnFloatingMapText(coords, text, color = '#6ee7b7') {
+  floatingTexts.push({ coords, text, color, born: performance.now(), dur: 2400 });
+  if (floatingTexts.length > 12) floatingTexts.shift();
 }
 
 function worldToScreen(pt) {
@@ -2813,27 +3414,45 @@ function worldToScreen(pt) {
   return [pt[0] * mapCam.k + mapCam.x, pt[1] * mapCam.k + mapCam.y];
 }
 
-function zoomAt(factor, cx, cy) {
-  const nextK = clamp(mapCam.k * factor, 0.75, 5.5);
-  const ratio = nextK / mapCam.k;
-  mapCam.x = cx - (cx - mapCam.x) * ratio;
-  mapCam.y = cy - (cy - mapCam.y) * ratio;
-  mapCam.k = nextK;
-  clampCamera();
+function clampCamObj(c) {
+  const w = window.innerWidth, h = window.innerHeight;
+  const maxPanX = w * 0.78 * c.k;
+  const maxPanY = h * 0.78 * c.k;
+  c.x = clamp(c.x, w * 0.5 - maxPanX, w * 0.5 + maxPanX - w * c.k * 0.15);
+  c.y = clamp(c.y, h * 0.5 - maxPanY, h * 0.5 + maxPanY - h * c.k * 0.15);
+}
+
+function zoomAt(factor, cx, cy, instant = false) {
+  const nextK = clamp(camTarget.k * factor, 0.75, 6.0);
+  const ratio = nextK / camTarget.k;
+  camTarget.x = cx - (cx - camTarget.x) * ratio;
+  camTarget.y = cy - (cy - camTarget.y) * ratio;
+  camTarget.k = nextK;
+  clampCamObj(camTarget);
+  if (instant) mapCam = { ...camTarget };
+  updateZoomLabel();
+}
+
+function flyToCoords(coords, targetK = 2.0) {
+  if (!projection) return;
+  const p = projection(coords);
+  if (!p) return;
+  camTarget.k = clamp(targetK, 1.0, 4.0);
+  camTarget.x = window.innerWidth * 0.5 - p[0] * camTarget.k;
+  camTarget.y = window.innerHeight * 0.5 - p[1] * camTarget.k;
+  clampCamObj(camTarget);
   updateZoomLabel();
 }
 
 function resetCamera() {
-  mapCam = { k: 1.0, x: 0, y: 0 };
+  camTarget = { k: 1.0, x: 0, y: 0 };
   updateZoomLabel();
 }
 
 function clampCamera() {
-  const w = window.innerWidth, h = window.innerHeight;
-  const maxPanX = w * 0.75 * mapCam.k;
-  const maxPanY = h * 0.75 * mapCam.k;
-  mapCam.x = clamp(mapCam.x, w * 0.5 - maxPanX, w * 0.5 + maxPanX - w * mapCam.k * 0.15);
-  mapCam.y = clamp(mapCam.y, h * 0.5 - maxPanY, h * 0.5 + maxPanY - h * mapCam.k * 0.15);
+  clampCamObj(camTarget);
+  mapCam.x = camTarget.x;
+  mapCam.y = camTarget.y;
 }
 
 function updateZoomLabel() {
@@ -2844,10 +3463,11 @@ function updateZoomLabel() {
 function initMapParticles() {
   mapParticles = [];
   const routes = [
-    { from: 'odesa', to: 'istanbul', color: '#fbbf24', count: 6, speed: 0.0022 }, // Зерновой коридор
-    { from: 'lviv', to: 'brussels', color: '#38bdf8', count: 6, speed: 0.0024 },  // ЕС / ENTSO-E
-    { from: 'usaGate', to: 'lviv', color: '#10b981', count: 5, speed: 0.0020 },   // США / Помощь
-    { from: 'moscow', to: 'kharkiv', color: '#f43f5e', count: 5, speed: 0.0028 }  // Давление с востока
+    { from: 'odesa', to: 'istanbul', color: '#fbbf24', count: 6, speed: 0.0022, kind: 'ship' },
+    { from: 'lviv', to: 'brussels', color: '#38bdf8', count: 6, speed: 0.0025, kind: 'plane' },
+    { from: 'kyiv', to: 'usaGate', color: '#34d399', count: 5, speed: 0.0020, kind: 'plane' },
+    { from: 'istanbul', to: 'usaGate', color: '#60a5fa', count: 4, speed: 0.0016, kind: 'ship' },
+    { from: 'moscow', to: 'kharkiv', color: '#f43f5e', count: 4, speed: 0.0026, kind: 'pulse' }
   ];
   routes.forEach(rt => {
     for (let i = 0; i < rt.count; i++) {
@@ -2907,11 +3527,21 @@ function renderMapFrame(now) {
   ctx.save();
   ctx.scale(dpr, dpr);
 
-  // Океан и Чёрное море
+  // Плавная интерполяция камеры (60 FPS lerp — убирает резкие скачки)
+  mapCam.k += (camTarget.k - mapCam.k) * 0.16;
+  mapCam.x += (camTarget.x - mapCam.x) * 0.16;
+  mapCam.y += (camTarget.y - mapCam.y) * 0.16;
+
+  // Атмосферная палитра эпохи (90-е теплее, 2000-е индустриальные, 2020-е тактический радар)
+  const yr = S ? S.date.year : 2026;
   const grad = ctx.createRadialGradient(w * 0.52, h * 0.5, 30, w * 0.52, h * 0.5, Math.max(w, h) * 0.78);
-  grad.addColorStop(0, '#0f1c33');
-  grad.addColorStop(0.55, '#08101e');
-  grad.addColorStop(1, '#040810');
+  if (yr < 2000) {
+    grad.addColorStop(0, '#163052'); grad.addColorStop(0.55, '#0c1f3a'); grad.addColorStop(1, '#061122');
+  } else if (yr < 2014) {
+    grad.addColorStop(0, '#123154'); grad.addColorStop(0.55, '#0a1e38'); grad.addColorStop(1, '#051020');
+  } else {
+    grad.addColorStop(0, '#102d4f'); grad.addColorStop(0.55, '#081b33'); grad.addColorStop(1, '#040e1d');
+  }
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
 
@@ -2944,27 +3574,97 @@ function renderMapFrame(now) {
         ctx.fillStyle = stress ? `rgba(244, 63, 94, ${0.22 + pulse * 0.12})` : `rgba(37, 99, 235, ${0.34 + pulse * 0.08})`;
         ctx.fill();
         ctx.strokeStyle = '#fbbf24';
-        ctx.lineWidth = 2.0;
+        ctx.lineWidth = 2.0 * invK;
         ctx.stroke();
+
+        // После 2014 года при аннексии (territoryIntegrity < 95) Крым окрашивается в цвет РФ по реальному контуру 50m TopoJSON
+        const crimeaDeFactoRu = S && S.date.year >= 2014 && S.territoryIntegrity < 95;
+        if (crimeaDeFactoRu) {
+          const pNW = projection([32.3, 46.18]);
+          const pSE = projection([36.8, 44.2]);
+          if (pNW && pSE) {
+            ctx.save();
+            ctx.beginPath();
+            path(f);
+            ctx.clip();
+            ctx.beginPath();
+            ctx.rect(pNW[0], pNW[1], pSE[0] - pNW[0], pSE[1] - pNW[1]);
+            ctx.clip();
+            const scRu = S.countries ? S.countries.RUS : null;
+            const ruWar = scRu && scRu.atWar;
+            ctx.fillStyle = ruWar ? 'rgba(225, 29, 72, 0.44)' : 'rgba(127, 29, 29, 0.52)';
+            ctx.fillRect(pNW[0], pNW[1], pSE[0] - pNW[0], pSE[1] - pNW[1]);
+            ctx.strokeStyle = 'rgba(244, 63, 94, 0.75)';
+            ctx.lineWidth = 1.4 * invK;
+            ctx.setLineDash([4 * invK, 3 * invK]);
+            ctx.beginPath();
+            ctx.moveTo(pNW[0], pNW[1]);
+            ctx.lineTo(pSE[0], pNW[1]);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
       } else if (isRussiaFeature(f)) {
-        const ruRel = S ? S.blocs.eastAggressor.rel : 50;
-        const ruHighTension = S ? (ruRel < 22 || S.externalThreat >= 75) : false;
-        ctx.fillStyle = ruHighTension ? 'rgba(127, 29, 29, 0.24)' : ruRel < 42 ? 'rgba(120, 53, 15, 0.22)' : 'rgba(30, 41, 59, 0.58)';
+        const scRu = S && S.countries ? S.countries.RUS : null;
+        if (scRu && scRu.atWar) {
+          const wp = 0.30 + 0.16 * Math.sin(now * 0.008);
+          ctx.fillStyle = `rgba(225, 29, 72, ${wp})`;
+          ctx.strokeStyle = '#fb7185';
+          ctx.lineWidth = 1.5 * invK;
+        } else {
+          const ruRel = scRu ? scRu.rel : (S ? S.blocs.eastAggressor.rel : 50);
+          const ruHighTension = scRu ? (ruRel <= -40) : (S ? (ruRel < 22 || S.externalThreat >= 75) : false);
+          ctx.fillStyle = ruHighTension ? 'rgba(127, 29, 29, 0.24)' : ruRel < 25 ? 'rgba(120, 53, 15, 0.22)' : 'rgba(30, 41, 59, 0.58)';
+          ctx.strokeStyle = ruHighTension ? 'rgba(244, 63, 94, 0.34)' : 'rgba(148, 163, 184, 0.24)';
+          ctx.lineWidth = 0.8 * invK;
+        }
         ctx.fill();
-        ctx.strokeStyle = ruHighTension ? 'rgba(244, 63, 94, 0.34)' : 'rgba(148, 163, 184, 0.24)';
-        ctx.lineWidth = 0.8 * invK;
         ctx.stroke();
+      } else if (S && S.countries) {
+        const sc = Object.values(S.countries).find(x => x.iso === id);
+        if (sc) {
+          if (sc.atWar) {
+            const wp = 0.30 + 0.16 * Math.sin(now * 0.008);
+            ctx.fillStyle = `rgba(225, 29, 72, ${wp})`;
+            ctx.strokeStyle = '#fb7185';
+            ctx.lineWidth = 1.5 * invK;
+          } else if (sc.alliance) {
+            ctx.fillStyle = 'rgba(16, 185, 129, 0.34)';
+            ctx.strokeStyle = 'rgba(52, 211, 153, 0.65)';
+            ctx.lineWidth = 1.1 * invK;
+          } else if (sc.trade || sc.rel >= 35) {
+            ctx.fillStyle = 'rgba(30, 64, 115, 0.50)';
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+            ctx.lineWidth = 0.9 * invK;
+          } else if (sc.rel <= -25) {
+            ctx.fillStyle = 'rgba(127, 29, 29, 0.28)';
+            ctx.strokeStyle = 'rgba(244, 63, 94, 0.35)';
+            ctx.lineWidth = 0.9 * invK;
+          } else {
+            ctx.fillStyle = 'rgba(51, 65, 85, 0.48)';
+            ctx.strokeStyle = 'rgba(212, 168, 75, 0.35)';
+            ctx.lineWidth = 0.8 * invK;
+          }
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = 'rgba(19, 30, 48, 0.68)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+          ctx.lineWidth = 0.6 * invK;
+          ctx.stroke();
+        }
       } else if (EU_ISO_SET.has(id)) {
         ctx.fillStyle = 'rgba(30, 58, 95, 0.42)';
         ctx.fill();
         ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
-        ctx.lineWidth = 0.7;
+        ctx.lineWidth = 0.7 * invK;
         ctx.stroke();
       } else {
         ctx.fillStyle = 'rgba(19, 30, 48, 0.72)';
         ctx.fill();
         ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
-        ctx.lineWidth = 0.6;
+        ctx.lineWidth = 0.6 * invK;
         ctx.stroke();
       }
     }
@@ -3001,6 +3701,58 @@ function renderMapFrame(now) {
     ctx.shadowBlur = 8;
     ctx.fill();
     ctx.shadowBlur = 0;
+  }
+
+  // Реальные границы 24 областей + АР Крым + Киев + Севастополь с точной линией контроля по годам!
+  if (uaOblastsGeo) {
+    const occMap = getOblastOccupationMap(S);
+    const pat = getHatchPattern(ctx);
+    for (const f of uaOblastsGeo.features) {
+      const k = f._oblastKey;
+      const meta = k ? UA_OBLASTS_META[k] : null;
+      const occ = k ? (occMap[k] || 0) : 0;
+
+      ctx.beginPath();
+      path(f);
+
+      if (occ >= 95) {
+        // Полный фактический контроль РФ (Крым/Севастополь с 2014, Луганская ~99.6% с 2022)
+        ctx.fillStyle = 'rgba(127, 29, 29, 0.56)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(244, 63, 94, 0.72)';
+        ctx.lineWidth = 1.0 * invK;
+        ctx.stroke();
+      } else if (occ > 0.3) {
+        // Частичный контроль / линия фронта (Донецкая, Запорожская, Херсонская, приграничье)
+        ctx.fillStyle = occ > 50 ? 'rgba(153, 27, 27, 0.34)' : 'rgba(37, 99, 235, 0.32)';
+        ctx.fill();
+        if (pat) {
+          ctx.save();
+          ctx.clip();
+          ctx.fillStyle = pat;
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.strokeStyle = 'rgba(251, 113, 133, 0.75)';
+        ctx.lineWidth = 1.0 * invK;
+        ctx.stroke();
+      } else {
+        // 100% под контролем Украины — цвет реагирует на выбранный слой карты (линзу)
+        let fill = 'rgba(37, 99, 235, 0.30)';
+        if (S && mapLens === 'economy' && meta && S.regions && S.regions[meta.region]) {
+          const out = S.regions[meta.region].output;
+          fill = out >= 68 ? 'rgba(16, 185, 129, 0.34)' : out >= 55 ? 'rgba(245, 158, 11, 0.28)' : 'rgba(244, 63, 94, 0.24)';
+        } else if (S && mapLens === 'risks' && meta && S.regions && S.regions[meta.region]) {
+          const md = S.regions[meta.region].mood;
+          fill = md < 45 ? 'rgba(244, 63, 94, 0.34)' : md < 60 ? 'rgba(245, 158, 11, 0.26)' : 'rgba(56, 189, 248, 0.28)';
+        }
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.62)';
+        ctx.lineWidth = 0.95 * invK;
+        ctx.stroke();
+      }
+    }
   }
 
   // Внутренние стратегические магистрали внутри Украины
@@ -3040,7 +3792,7 @@ function renderMapFrame(now) {
       const occupied = S && S.date.year >= 2014 && S.territoryIntegrity < 95;
       ctx.font = `600 ${8.5 * invK}px "JetBrains Mono", monospace`;
       ctx.fillStyle = occupied ? 'rgba(244, 63, 94, 0.85)' : 'rgba(254, 243, 199, 0.78)';
-      ctx.fillText(occupied ? 'Крым (оккуп. 2014)' : 'Крым', crimeaPt[0], crimeaPt[1]);
+      ctx.fillText(occupied ? 'Крым (РФ с 2014)' : 'Крым', crimeaPt[0], crimeaPt[1]);
     }
     ctx.restore();
   }
@@ -3063,9 +3815,17 @@ function renderMapFrame(now) {
       ctx.stroke();
     }
 
+    let nodeCol = isUa ? '#fbbf24' : (node.bloc === 'eastAggressor' ? ((S && (S.blocs.eastAggressor.rel < 22 || S.externalThreat >= 75)) ? '#f43f5e' : '#94a3b8') : '#38bdf8');
+    if (isUa && S && mapLens === 'economy' && node.region && S.regions && S.regions[node.region]) {
+      const out = S.regions[node.region].output;
+      nodeCol = out >= 70 ? '#10b981' : out >= 55 ? '#fbbf24' : '#f43f5e';
+    } else if (isUa && S && mapLens === 'risks' && node.region && S.regions && S.regions[node.region]) {
+      const md = S.regions[node.region].mood;
+      nodeCol = md < 45 ? '#f43f5e' : md < 60 ? '#fbbf24' : '#38bdf8';
+    }
     ctx.beginPath();
-    ctx.arc(p[0], p[1], isUa ? 5.4 : 4.2, 0, Math.PI * 2);
-    ctx.fillStyle = isUa ? '#fbbf24' : (node.bloc === 'eastAggressor' ? ((S && (S.blocs.eastAggressor.rel < 22 || S.externalThreat >= 75)) ? '#f43f5e' : '#94a3b8') : '#38bdf8');
+    ctx.arc(p[0], p[1], isUa ? 5.6 : 4.2, 0, Math.PI * 2);
+    ctx.fillStyle = nodeCol;
     ctx.fill();
     ctx.strokeStyle = '#060b14';
     ctx.lineWidth = 1.6;
@@ -3076,6 +3836,44 @@ function renderMapFrame(now) {
     ctx.textAlign = 'center';
     ctx.fillText(node.name, p[0], p[1] - (isUa ? 11 : 9));
   });
+
+  // В Песочнице: кликабельные метки 13 государств на карте (отношения, торговля, война)
+  if (S && S.countries) {
+    Object.values(S.countries).forEach(c => {
+      const p = worldToScreen(projection(c.coords));
+      if (!p) return;
+      c._px = p[0]; c._py = p[1];
+      const badgeCol = c.atWar ? '#f43f5e' : c.alliance ? '#10b981' : c.rel >= 35 ? '#38bdf8' : c.rel <= -25 ? '#fb7185' : '#fbbf24';
+      const label = `${c.flag} ${c.name} ${c.atWar ? '⚔️' : (c.rel > 0 ? '+' : '') + Math.round(c.rel)}`;
+      ctx.font = '600 10px "Inter", sans-serif';
+      const tw = ctx.measureText(label).width + 12;
+      ctx.fillStyle = 'rgba(6, 11, 20, 0.82)';
+      ctx.fillRect(p[0] - tw / 2, p[1] - 10, tw, 19);
+      ctx.strokeStyle = badgeCol;
+      ctx.lineWidth = c.atWar ? 1.6 : 0.9;
+      ctx.strokeRect(p[0] - tw / 2, p[1] - 10, tw, 19);
+      ctx.fillStyle = '#f8fafc';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, p[0], p[1] + 3);
+    });
+  }
+
+  if (S && S.activeMegaproject && GEO_NODES[S.activeMegaproject.city]) {
+    const mpPt = worldToScreen(projection(GEO_NODES[S.activeMegaproject.city].coords));
+    if (mpPt) {
+      const txt = `🏗️ ${S.activeMegaproject.progress}/${S.activeMegaproject.total} мес.`;
+      ctx.font = '600 10px "JetBrains Mono", monospace';
+      const wTxt = ctx.measureText(txt).width + 12;
+      ctx.fillStyle = 'rgba(6, 11, 20, 0.88)';
+      ctx.fillRect(mpPt[0] - wTxt / 2, mpPt[1] + 10, wTxt, 18);
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 1.1;
+      ctx.strokeRect(mpPt[0] - wTxt / 2, mpPt[1] + 10, wTxt, 18);
+      ctx.fillStyle = '#6ee7b7';
+      ctx.textAlign = 'center';
+      ctx.fillText(txt, mpPt[0], mpPt[1] + 22);
+    }
+  }
 
   // Пузыри событий Plague Inc. (в экранных координатах — всегда чёткие и удобные для тапа)
   if (S && S.mapBubbles.length) {
@@ -3099,11 +3897,18 @@ function renderMapFrame(now) {
       ctx.fillStyle = palette.fill.replace('0.9', '0.2');
       ctx.fill();
 
-      // Основной пузырь
+      // Объёмный глянцевый пузырь (Plague Inc. feel)
+      const bg = ctx.createRadialGradient(p[0] - rad * 0.32, y - rad * 0.35, 2, p[0], y, rad);
+      bg.addColorStop(0, '#ffffff');
+      bg.addColorStop(0.28, palette.ring);
+      bg.addColorStop(1, palette.fill);
       ctx.beginPath();
       ctx.arc(p[0], y, rad, 0, Math.PI * 2);
-      ctx.fillStyle = palette.fill;
+      ctx.fillStyle = bg;
+      ctx.shadowColor = palette.fill;
+      ctx.shadowBlur = 16;
       ctx.fill();
+      ctx.shadowBlur = 0;
 
       // Дуга таймера
       const frac = clamp(b.ttl / b.maxTtl, 0, 1);
@@ -3134,7 +3939,67 @@ function renderMapFrame(now) {
     });
   }
 
+  // Всплывающие цифры дохода над городами
+  if (floatingTexts.length) {
+    for (let i = floatingTexts.length - 1; i >= 0; i--) {
+      const ft = floatingTexts[i];
+      const age = (now - ft.born) / ft.dur;
+      if (age >= 1) { floatingTexts.splice(i, 1); continue; }
+      const p = worldToScreen(projection(ft.coords));
+      if (!p) continue;
+      ctx.save();
+      ctx.globalAlpha = 1 - age;
+      ctx.font = '700 11px "JetBrains Mono", monospace';
+      ctx.fillStyle = ft.color;
+      ctx.textAlign = 'center';
+      ctx.fillText(ft.text, p[0], p[1] - 18 - age * 28);
+      ctx.restore();
+    }
+  }
+
+  // Эффект разлёта искр при лопании пузырей
+  if (popBursts.length) {
+    for (let i = popBursts.length - 1; i >= 0; i--) {
+      const pb = popBursts[i];
+      pb.x += pb.vx; pb.y += pb.vy; pb.vx *= 0.94; pb.vy *= 0.94; pb.life -= 0.045;
+      if (pb.life <= 0) { popBursts.splice(i, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = pb.life;
+      ctx.beginPath();
+      ctx.arc(pb.x, pb.y, pb.r * pb.life, 0, Math.PI * 2);
+      ctx.fillStyle = pb.color;
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
   ctx.restore();
+}
+
+function openOblastDossier(oblastKey) {
+  const meta = UA_OBLASTS_META[oblastKey];
+  if (!meta || !S) return;
+  const occMap = getOblastOccupationMap(S);
+  const occ = occMap[oblastKey] || 0;
+  const uaCtrl = Math.max(0, 100 - occ);
+  const reg = S.regions && S.regions[meta.region];
+  const statusHtml = occ >= 95
+    ? `<span class="px-2 py-0.5 rounded bg-rose-500/25 border border-rose-500/50 text-rose-200 font-mono-num text-[10px]">Де-факто контроль РФ (${occ.toFixed(0)}%)</span>`
+    : occ > 0.3
+      ? `<span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-200 font-mono-num text-[10px]">Прифронтовая · Украина ${uaCtrl.toFixed(1)}% / вне контроля ${occ.toFixed(1)}%</span>`
+      : `<span class="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/45 text-emerald-200 font-mono-num text-[10px]">100% под контролем Украины</span>`;
+
+  showContextCard(
+    `ОБЛАСТЬ УКРАИНЫ · ${S.date.year}`,
+    `📍 ${meta.name}`,
+    `<div class="space-y-2.5">
+      <div>${statusHtml}</div>
+      <p class="text-xs text-stone-200"><strong>Экономический профиль:</strong> ${meta.profile}.</p>
+      ${reg ? `<div class="p-2.5 rounded bg-slate-900/80 border border-slate-800 text-xs flex justify-between font-mono-num"><span>Макрорегион: ${reg.name.split(' ')[0]}</span><span class="text-amber-300">Потенциал ${Math.round(reg.output)} · Настр. ${Math.round(reg.mood)}%</span></div>` : ''}
+      <p class="text-[11px] text-slate-400">Доля налогов, остающаяся на местах: <strong class="text-sky-300">${S.localTaxShare}%</strong> (настраивается в «Страна → Регионы и Налоги»).</p>
+    </div>`,
+    [{ label: '🗺️ Открыть Регионы и Налоги', onClick: () => openPanel('country', 'regions') }]
+  );
 }
 
 function handleCanvasClick(e) {
@@ -3159,6 +4024,48 @@ function handleCanvasClick(e) {
       SoundFX.click();
       openHubDossier(node);
       return;
+    }
+  }
+
+  // 2.5. Клик по любой из 24 областей + АР Крым на карте Украины
+  if (uaOblastsGeo && projection && projection.invert) {
+    const mapX = (x - mapCam.x) / mapCam.k;
+    const mapY = (y - mapCam.y) / mapCam.k;
+    const ll = projection.invert([mapX, mapY]);
+    if (ll) {
+      for (const f of uaOblastsGeo.features) {
+        if (f._oblastKey && d3.geoContains(f, ll)) {
+          SoundFX.click();
+          openOblastDossier(f._oblastKey);
+          return;
+        }
+      }
+    }
+  }
+
+  // 3. В Песочнице: клик/тап по метке или территории любого из 13 государств
+  if (S.countries) {
+    for (const c of Object.values(S.countries)) {
+      if (c._px != null && Math.hypot(x - c._px, y - c._py) <= 36) {
+        SoundFX.click();
+        openCountryDossier(c.id);
+        return;
+      }
+    }
+    if (worldGeo && projection && projection.invert) {
+      const mapX = (x - mapCam.x) / mapCam.k;
+      const mapY = (y - mapCam.y) / mapCam.k;
+      const lonLat = projection.invert([mapX, mapY]);
+      if (lonLat) {
+        for (const f of worldGeo.features) {
+          const cid = Object.values(S.countries).find(c => c.iso === String(f.id));
+          if (cid && d3.geoContains(f, lonLat)) {
+            SoundFX.click();
+            openCountryDossier(cid.id);
+            return;
+          }
+        }
+      }
     }
   }
 }
@@ -3191,8 +4098,8 @@ function setupMapInteractions() {
     const dx = e.clientX - pointerState.startX;
     const dy = e.clientY - pointerState.startY;
     if (Math.hypot(dx, dy) > 7) pointerState.moved = true;
-    mapCam.x = pointerState.camStartX + dx;
-    mapCam.y = pointerState.camStartY + dy;
+    camTarget.x = pointerState.camStartX + dx;
+    camTarget.y = pointerState.camStartY + dy;
     clampCamera();
   });
   window.addEventListener('mouseup', () => {
@@ -3227,8 +4134,8 @@ function setupMapInteractions() {
       const dx = t.clientX - pointerState.startX;
       const dy = t.clientY - pointerState.startY;
       if (Math.hypot(dx, dy) > 8) pointerState.moved = true;
-      mapCam.x = pointerState.camStartX + dx;
-      mapCam.y = pointerState.camStartY + dy;
+      camTarget.x = pointerState.camStartX + dx;
+      camTarget.y = pointerState.camStartY + dy;
       clampCamera();
     } else if (e.touches.length === 2 && pointerState.pinchDist > 10) {
       e.preventDefault();
@@ -3238,7 +4145,7 @@ function setupMapInteractions() {
       const midX = (t1.clientX + t2.clientX) / 2 - rect.left;
       const midY = (t1.clientY + t2.clientY) / 2 - rect.top;
       const targetK = clamp(pointerState.pinchK * (dist / pointerState.pinchDist), 0.75, 5.5);
-      zoomAt(targetK / mapCam.k, midX, midY);
+      zoomAt(targetK / camTarget.k, midX, midY, true);
     }
   }, { passive: false });
 
@@ -3256,17 +4163,14 @@ function renderScenarioCards() {
   grid.innerHTML = SCENARIOS.map(sc => {
     const active = sc.id === selectedScenarioId;
     return `
-      <button data-sc="${sc.id}" class="sc-card text-left p-4 rounded-sm transition relative border ${active ? 'bg-amber-500/12 border-amber-400 shadow-[0_0_22px_rgba(212,168,75,0.2)]' : 'bg-slate-900/60 border-slate-700/70 hover:border-amber-400/50'}">
-        <div class="flex items-center justify-between gap-2 mb-1.5">
-          <span class="font-mono-num text-xs font-bold px-2 py-0.5 rounded ${active ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-amber-300'}">${sc.years}</span>
-          ${active ? '<span class="text-[10px] font-mono-num uppercase tracking-widest text-amber-300">● Выбрано</span>' : ''}
+      <button data-sc="${sc.id}" class="sc-card text-left p-3.5 rounded-xl transition relative border ${active ? 'bg-sky-500/15 border-amber-400 shadow-[0_0_24px_rgba(240,185,73,0.22)]' : 'bg-slate-900/55 border-sky-300/15 hover:border-sky-300/45'}">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <span class="font-mono-num text-[11px] font-bold px-2 py-0.5 rounded-full ${active ? 'bg-amber-400 text-slate-950' : 'bg-slate-800/90 text-amber-300'}">${sc.years}</span>
+          ${active ? '<span class="text-[10px] font-mono-num uppercase tracking-widest text-amber-300">● Активно</span>' : ''}
         </div>
-        <div class="font-serif-ed text-lg font-bold text-stone-100 leading-snug">${sc.title}</div>
-        <div class="text-xs text-sky-300/90 font-medium mt-0.5 mb-2">${sc.subtitle}</div>
-        <p class="editorial-text text-xs text-slate-300 leading-relaxed">${sc.brief}</p>
-        <div class="mt-2.5 pt-2 border-t border-slate-700/60 text-[11px] text-amber-200/90">
-          <span class="font-semibold">Цель:</span> ${sc.goalText}
-        </div>
+        <div class="font-serif-ed text-base font-bold text-white leading-snug">${sc.title}</div>
+        <div class="text-[11px] text-sky-300 font-medium mt-0.5 mb-1.5">${sc.subtitle}</div>
+        <p class="text-[11px] text-slate-300/90 leading-relaxed">${sc.brief}</p>
       </button>
     `;
   }).join('');
@@ -3410,7 +4314,29 @@ function renderKpiRibbon() {
     btn.addEventListener('click', () => {
       SoundFX.click();
       const k = kpis.find(x => x.id === btn.dataset.kpi);
-      if (k) showContextCard('ФОРМУЛА ПОКАЗАТЕЛЯ', `${k.icon} ${k.label}: ${k.val}`, `<p>${k.formula}</p>`, []);
+      if (k) {
+        const factors = [];
+        if (k.id === 'gdp') {
+          factors.push({ lbl: 'Мировой цикл (' + S.worldCycle + ')', v: S.worldCycle === 'boom' ? '+0.65' : S.worldCycle === 'recession' ? '−0.95' : S.worldCycle === 'stagflation' ? '−0.55' : '+0.00', pos: S.worldCycle === 'boom' });
+          if (S.taxRate > 38) factors.push({ lbl: 'Налоги > 38% (теневая экономика)', v: '−' + ((S.taxRate - 38) * 0.055).toFixed(2), pos: false });
+          if (S.localTaxShare >= 32) factors.push({ lbl: 'Децентрализация налогов', v: '+' + ((S.localTaxShare / 100 - 0.28) * 0.9).toFixed(2), pos: true });
+          if (S.cabinet && S.cabinet.finance === 'keynes') factors.push({ lbl: 'Минфин (Кейнсианец)', v: '+0.22', pos: true });
+        } else if (k.id === 'inflation') {
+          factors.push({ lbl: 'Реальная ставка НБУ (' + p.realRate.toFixed(1) + '%)', v: (-p.realRate * 0.16).toFixed(2) + '%/м', pos: p.realRate > 0 });
+          if (S.tradePolicy === 'protectionist') factors.push({ lbl: 'Протекционизм (тарифы)', v: '+0.18%/м', pos: false });
+          if (S.inflationStreak >= 2) factors.push({ lbl: 'Инфляционные ожидания', v: '+0.45…0.95%/м', pos: false });
+        } else if (k.id === 'treasury') {
+          factors.push({ lbl: 'Налоговые и экспортные доходы', v: '+' + p.revenue.toFixed(1), pos: true });
+          factors.push({ lbl: 'Социалка, оборона, долг и импорт', v: '−' + p.expenses.toFixed(1), pos: false });
+          if (S.activeMegaproject) factors.push({ lbl: 'Активный мегапроект', v: S.activeMegaproject.progress + '/' + S.activeMegaproject.total + ' мес.', pos: true });
+        } else if (k.id === 'unemployment') {
+          factors.push({ lbl: 'Динамика ВВП', v: (-p.gdpDelta * 0.22).toFixed(2) + '%/м', pos: p.gdpDelta >= 0 });
+          if (p.realRate > 4.8) factors.push({ lbl: 'Дорогие кредиты НБУ', v: '+0.55%/м', pos: false });
+          if (S.tradePolicy === 'protectionist') factors.push({ lbl: 'Защита локальных заводов', v: '−0.16%/м', pos: true });
+        }
+        const fHtml = factors.length ? `<div class="mt-2 pt-2 border-t border-slate-700/70 space-y-1"><div class="text-[10px] font-mono-num uppercase tracking-wider text-sky-300">Главные факторы прямо сейчас:</div>${factors.map(f => `<div class="flex justify-between text-xs font-mono-num"><span class="text-slate-300">${f.lbl}</span><span class="${f.pos ? 'text-emerald-300' : 'text-rose-300'} font-semibold">${f.v}</span></div>`).join('')}</div>` : '';
+        showContextCard('ФАКТОРНЫЙ РАЗБОР', `${k.icon} ${k.label}: ${k.val}`, `<p>${k.formula}</p>${fHtml}`, []);
+      }
     });
   });
 }
@@ -3791,7 +4717,7 @@ function openPanel(panel, subTab = null) {
   }
   SoundFX.click();
   activePanel = panel;
-  const defaultTabs = { country: 'graph', reforms: 'gov', world: 'scales' };
+  const defaultTabs = { country: 'graph', reforms: 'gov', world: (S && S.countries) ? 'countries' : 'scales' };
   activeSubTab = subTab || defaultTabs[panel];
   pauseForModal();
   document.getElementById('panelModal').classList.remove('hidden');
@@ -3824,6 +4750,7 @@ function renderPanelContent() {
     country: [
       { id: 'graph', label: '🔗 Живая схема связей' },
       { id: 'regions', label: '🗺️ Регионы и Налоги' },
+      { id: 'cabinet', label: '👔 Кабинет министров' },
       { id: 'rada', label: '🏛️ Верховная Рада' },
       { id: 'factions', label: '👥 Фракции и Выборы' },
       { id: 'charts', label: '📈 Графики динамики' },
@@ -3836,6 +4763,7 @@ function renderPanelContent() {
       { id: 'world', label: '🌍 Дипломатия и Торговля' }
     ],
     world: [
+      ...(S.countries ? [{ id: 'countries', label: '🗺️ Государства (13)' }] : []),
       { id: 'scales', label: '🧭 Шкалы, Блоки и Биржа' },
       { id: 'encyclopedia', label: `📜 Энциклопедия (${S.unlockedHistoryCases.length}/${HISTORY_CASES.length})` },
       { id: 'guide', label: '❓ Как устроена игра' }
@@ -3987,6 +4915,51 @@ function renderCountryTab(body) {
     `;
     const slLoc = document.getElementById('slLocalTax');
     if (slLoc) slLoc.addEventListener('input', () => { S.localTaxShare = Number(slLoc.value); renderAllUI(); });
+  } else if (activeSubTab === 'cabinet') {
+    const cab = S.cabinet || { nbu: 'hawk', finance: 'balanced', foreign: 'pragmatist' };
+    const roles = [
+      { key: 'nbu', title: '🏦 Глава Нацбанка (НБУ)', list: CABINET_CANDIDATES.nbu },
+      { key: 'finance', title: '💰 Министр финансов', list: CABINET_CANDIDATES.finance },
+      { key: 'foreign', title: '🌍 Министр иностранных дел', list: CABINET_CANDIDATES.foreign }
+    ];
+    body.innerHTML = `
+      <div class="text-xs text-slate-300 mb-4">Выберите экономическую и дипломатическую школу ключевых министров. Смена министра стоит <strong class="text-amber-300">3 ПК</strong> и влияет на все макропоказатели.</div>
+      <div class="space-y-4">
+        ${roles.map(r => `
+          <div class="space-y-2">
+            <div class="text-xs font-mono-num uppercase tracking-wider text-amber-300 font-semibold">${r.title}</div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${r.list.map(cand => {
+                const active = cab[r.key] === cand.id;
+                return `
+                  <button data-set-cab="${r.key}:${cand.id}" class="text-left p-3.5 rounded border transition ${active ? 'bg-amber-500/15 border-amber-400' : 'bg-slate-900/75 border-slate-800 hover:border-amber-400/50'}">
+                    <div class="flex justify-between items-center gap-2">
+                      <span class="font-serif-ed text-sm font-bold text-stone-100">${cand.name}</span>
+                      <span class="font-mono-num text-[10px] px-2 py-0.5 rounded ${active ? 'bg-amber-400 text-slate-950 font-bold' : 'bg-slate-800 text-sky-300'}">${active ? '✓ НАЗНАЧЕН' : cand.school}</span>
+                    </div>
+                    <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">${cand.desc}</p>
+                    <div class="text-[10px] font-mono-num text-emerald-300 mt-2">${cand.tag}</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    body.querySelectorAll('[data-set-cab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [role, cid] = btn.dataset.setCab.split(':');
+        if (!S.cabinet) S.cabinet = { nbu: 'hawk', finance: 'balanced', foreign: 'pragmatist' };
+        if (S.cabinet[role] === cid) return;
+        if (S.politicalCapital < 3) return showToast('Нужно 3 ПК для смены министра', 'crimson');
+        SoundFX.reform();
+        S.politicalCapital -= 3;
+        S.cabinet[role] = cid;
+        showToast('Кадровое назначение утверждено', 'emerald');
+        saveGameAuto(); renderAllUI();
+      });
+    });
   } else if (activeSubTab === 'rada') {
     const r = S.rada || { reformers: 125, centrists: 145, industrial: 105, populists: 75 };
     const total = r.reformers + r.centrists + r.industrial + r.populists;
@@ -4068,6 +5041,10 @@ function renderCountryTab(body) {
                 <div class="text-[10px] text-slate-400">Поиск работы</div>
                 <div class="text-xs font-semibold ${S.unemployment >= 13 ? 'text-rose-300' : 'text-stone-100'} mt-0.5">${jobStatus}</div>
               </div>
+            </div>
+            <div class="mt-3 pt-3 border-t border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+              <div class="p-2 rounded bg-slate-950/60 text-slate-300"><strong class="text-amber-200">Учитель (Полтава):</strong> «${S.inflation > 14 ? 'Цены в магазине меняются каждую неделю, зарплаты не успевают.' : (S.socialSpend / S.priceIndex) >= 13 ? 'Выплаты стабильные, появилась уверенность в завтрашнем дне.' : 'Социальной поддержки едва хватает на базовые счета.'}»</div>
+              <div class="p-2 rounded bg-slate-950/60 text-slate-300"><strong class="text-sky-300">Предприниматель (Львов):</strong> «${S.taxRate > 38 ? 'Налоги душат — половине коллег проще работать в тени.' : S.interestRate > 18 ? 'Кредиты слишком дорогие, расширение цеха пришлось отложить.' : 'Условия понятные, можно вкладываться в новое оборудование.'}»</div>
             </div>
           </div>
         `;
@@ -4231,6 +5208,26 @@ function renderReformsTab(body) {
             <button data-invest="${sc.id}" class="w-full py-1.5 rounded bg-amber-500/15 border border-amber-400/40 hover:bg-amber-500/30 text-amber-200 text-xs font-mono-num transition">Инвестировать (+7 · 7 казны)</button>
           </div>
         `).join('')}
+      </div>
+      <div class="mb-6">
+        <div class="text-[11px] font-mono-num uppercase tracking-[0.18em] text-emerald-300 mb-2.5">🏗️ Национальные мегапроекты ${S.activeMegaproject ? `(в стройке: ${S.activeMegaproject.name} · ${S.activeMegaproject.progress}/${S.activeMegaproject.total} мес.)` : '(можно вести 1 проект)'}</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          ${MEGAPROJECTS.map(mp => {
+            const done = S.completedMegaprojects && S.completedMegaprojects.includes(mp.id);
+            const active = S.activeMegaproject && S.activeMegaproject.id === mp.id;
+            const yLock = S.date.year < mp.minYear;
+            return `
+              <div class="p-3 rounded border text-xs flex flex-col justify-between gap-2 ${done ? 'bg-emerald-950/30 border-emerald-500/45' : active ? 'bg-sky-950/35 border-sky-400/55' : 'bg-slate-900/80 border-slate-800'}">
+                <div>
+                  <div class="flex justify-between gap-1 font-semibold text-stone-100"><span>${mp.name}</span><span class="font-mono-num text-[10px] text-amber-300 shrink-0">${done ? '✓' : active ? mp.progress + '/' + mp.total + 'м' : yLock ? 'с ' + mp.minYear : mp.months + 'м'}</span></div>
+                  <p class="text-[11px] text-slate-400 mt-1">${mp.desc}</p>
+                  <div class="text-[10px] font-mono-num text-emerald-300 mt-1">${mp.rewardText}</div>
+                </div>
+                ${done ? '<div class="text-[10px] font-mono-num text-emerald-300">✓ Построен</div>' : active ? '<div class="text-[10px] font-mono-num text-sky-300">⏳ Идёт строительство...</div>' : yLock ? `<div class="text-[10px] font-mono-num text-slate-500">⏳ Доступно с ${mp.minYear} г.</div>` : `<button data-start-mp="${mp.id}" ${S.activeMegaproject ? 'disabled' : ''} class="w-full py-1.5 rounded font-mono-num text-[11px] ${S.activeMegaproject ? 'bg-slate-800 text-slate-500' : 'bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 hover:bg-emerald-500/35'}">Начать (💰${mp.cost} · ⚡${mp.pc})</button>`}
+              </div>
+            `;
+          }).join('')}
+        </div>
       </div>
     `;
   } else if (activeSubTab === 'world') {
@@ -4398,6 +5395,22 @@ function renderReformsTab(body) {
     renderAllUI();
   });
 
+  body.querySelectorAll('[data-start-mp]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (S.activeMegaproject) return;
+      const mp = MEGAPROJECTS.find(x => x.id === btn.dataset.startMp);
+      if (!mp) return;
+      if (S.treasury < mp.cost || S.politicalCapital < mp.pc) return showToast('Недостаточно казны или ПК для старта проекта', 'crimson');
+      SoundFX.reform();
+      S.treasury -= mp.cost;
+      S.politicalCapital -= mp.pc;
+      S.activeMegaproject = { id: mp.id, name: mp.name, progress: 0, total: mp.months, city: mp.city };
+      pushNews(`СТАРТ МЕГАПРОЕКТА: «${mp.name}» (${mp.months} мес.).`, mp.desc);
+      showToast(`🏗️ Строительство «${mp.name}» начато!`, 'emerald');
+      saveGameAuto(); renderAllUI();
+    });
+  });
+
   body.querySelectorAll('[data-invest]').forEach(btn => {
     btn.addEventListener('click', () => {
       if (S.treasury < 7) { showToast('Недостаточно средств в казне (нужно 7)', 'crimson'); return; }
@@ -4480,7 +5493,42 @@ function renderReformsTab(body) {
 
 /* ---------- ВКЛАДКА «МИР И ИСТОРИЯ» ---------- */
 function renderWorldTab(body) {
-  if (activeSubTab === 'scales') {
+  if (activeSubTab === 'countries' && S.countries) {
+    const list = Object.values(S.countries).sort((a, b) => (b.atWar - a.atWar) || (b.rel - a.rel));
+    body.innerHTML = `
+      <div class="text-xs text-slate-300 mb-3">Нажмите на любое государство (здесь или прямо на карте), чтобы вести переговоры, заключать контракты, вводить санкции или управлять конфликтом.</div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        ${list.map(c => {
+          const relCol = c.rel >= 35 ? 'text-emerald-300' : c.rel <= -25 ? 'text-rose-400' : 'text-amber-300';
+          return `
+            <button data-open-country="${c.id}" class="text-left p-3.5 rounded border transition ${c.atWar ? 'bg-rose-950/40 border-rose-500/60' : 'bg-slate-900/80 border-slate-800 hover:border-amber-400/60'}">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-semibold text-sm text-stone-100">${c.flag} ${c.name}</span>
+                <span class="font-mono-num text-xs font-bold ${relCol}">${c.atWar ? '⚔️ ВОЙНА' : (c.rel > 0 ? '+' : '') + Math.round(c.rel)}</span>
+              </div>
+              <div class="flex flex-wrap gap-1 mt-1.5 text-[10px] font-mono-num">
+                <span class="px-1.5 py-0.5 rounded bg-slate-950 text-slate-300">⚔️ ${c.power}</span>
+                <span class="px-1.5 py-0.5 rounded bg-slate-950 text-sky-300">💰 ${c.economy}</span>
+                ${c.alliance ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Союз</span>' : ''}
+                ${c.trade ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200">Контракт</span>' : ''}
+                ${c.sanctions ? '<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300">Санкции</span>' : ''}
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1.5 line-clamp-2">${c.note}</p>
+            </button>
+          `;
+        }).join('')}
+      </div>
+    `;
+    body.querySelectorAll('[data-open-country]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        SoundFX.click();
+        const c = S.countries && S.countries[btn.dataset.openCountry];
+        if (c && c.coords) flyToCoords(c.coords, 1.75);
+        closePanel();
+        openCountryDossier(btn.dataset.openCountry);
+      });
+    });
+  } else if (activeSubTab === 'scales') {
     const blocs = [
       { id: 'eu', name: '🇪🇺 Евросоюз', rel: S.blocs.eu.rel, desc: 'Ключевой торговый партнёр, стандарты права, ENTSO-E и макрофинансовая помощь.' },
       { id: 'usa', name: '🇺🇸 США и Трансатлантический блок', rel: S.blocs.usa.rel, desc: 'Оборонные технологии, ПВО, санкционная коалиция и влияние в МВФ.' },
@@ -4582,6 +5630,7 @@ function renderWorldTab(body) {
           </div>
           <div class="flex flex-wrap gap-2 shrink-0">
             <button id="btnReplayTutorial" class="chamfer-sm px-4 py-2 bg-amber-500/20 border border-amber-400/50 text-amber-200 hover:bg-amber-500/35 text-xs font-semibold transition">🎓 Открыть брифинг штаба</button>
+            <button id="btnExportSave" class="chamfer-sm px-4 py-2 bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 hover:bg-emerald-500/35 text-xs font-semibold transition">💾 Скачать сохранение (.json)</button>
             ${(S.unlockStage || 4) < 4 ? '<button id="btnUnlockAll" class="chamfer-sm px-4 py-2 bg-sky-500/20 border border-sky-400/50 text-sky-200 hover:bg-sky-500/35 text-xs font-semibold transition">🔓 Открыть все модули сразу</button>' : ''}
           </div>
         </div>
@@ -4617,6 +5666,18 @@ function renderWorldTab(body) {
     if (rTut) rTut.addEventListener('click', () => { closePanel(); openTutorial(0); });
     const uAll = document.getElementById('btnUnlockAll');
     if (uAll) uAll.addEventListener('click', () => { S.unlockStage = 4; applyUnlockVisibility(); showToast('Все модули управления открыты', 'emerald'); closePanel(); renderAllUI(); });
+    const exBtn = document.getElementById('btnExportSave');
+    if (exBtn) exBtn.addEventListener('click', () => {
+      try {
+        const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `ukraine_save_${S.scenarioId}_${S.date.year}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast('Сохранение экспортировано в JSON', 'emerald');
+      } catch (_) { showToast('Не удалось экспортировать файл', 'crimson'); }
+    });
   }
 }
 
@@ -4671,11 +5732,20 @@ function openEventModal(ev) {
       S.creditRating = computeCreditRating(S);
       pushNews(`${ev.title}: принято решение «${ch.label}».`, ch.hint);
       pushCausal(ev.title, ch.label, 'info', ev.caseId || null);
+      if (!S.chronicle) S.chronicle = [];
+      S.chronicle.push({
+        year: S.date.year,
+        date: formatDate(S.date),
+        title: ev.title,
+        choice: ch.label,
+        historicalFact: ev.history,
+        isAlt: !!ch.alt
+      });
       if (!S.pendingFollowups) S.pendingFollowups = [];
       S.pendingFollowups.push({
         dueMonth: S.monthsElapsed + 3,
         title: ev.title,
-        text: ch.followup || ch.hint,
+        text: (ch.followup || ch.hint) + (ch.alt && ev.history ? ' | В реальной истории: ' + ev.history : ''),
         caseId: ev.caseId || null
       });
       document.getElementById('eventModal').classList.add('hidden');
@@ -4704,7 +5774,9 @@ function showEndModal(isVictory, title, summary, lesson) {
   document.getElementById('endTitle').textContent = title;
   document.getElementById('endArchetype').textContent = `Стиль правления: «${archetype}»`;
   document.getElementById('endSummary').textContent = summary;
-  document.getElementById('endLesson').innerHTML = `<div class="text-[10px] font-mono-num uppercase tracking-widest text-amber-300 font-semibold mb-1">📜 Исторический вывод</div><div class="editorial-text text-sm">${lesson}</div>`;
+  const chList = (S.chronicle || []).slice(-6);
+  const chHtml = chList.length > 1 ? `<div class="mt-3 pt-3 border-t border-amber-400/20 space-y-1.5"><div class="text-[10px] font-mono-num uppercase tracking-widest text-sky-300 font-semibold">🕰 Хроника ваших ключевых решений</div>${chList.map(c => `<div class="text-xs text-slate-300"><span class="font-mono-num text-amber-300">${c.year}:</span> <strong>${c.choice}</strong> ${c.isAlt ? '<span class="text-violet-300">(альтернативный курс)</span>' : ''}</div>`).join('')}</div>` : '';
+  document.getElementById('endLesson').innerHTML = `<div class="text-[10px] font-mono-num uppercase tracking-widest text-amber-300 font-semibold mb-1">📜 Исторический вывод</div><div class="editorial-text text-sm">${lesson}</div>${chHtml}`;
 
   const stats = [
     ['ВВП', S.gdp.toFixed(1)],
@@ -4769,7 +5841,8 @@ function renderTutorialStep() {
 function startScenario(scId, diffId) {
   SoundFX.init();
   SoundFX.reform();
-  resetCamera();
+  mapCam = { k: 0.85, x: 0, y: 0 };
+  flyToCoords([31.2, 48.5], window.innerWidth < 700 ? 1.35 : 1.68);
   S = createInitialState(scId, diffId);
   document.getElementById('hudEpochTitle').textContent = S.scenarioYears;
   document.getElementById('startScreen').classList.add('hidden');
@@ -4782,13 +5855,11 @@ function startScenario(scId, diffId) {
   document.getElementById('rightWidgetWrap').classList.remove('hidden');
   document.getElementById('rightWidgetWrap').classList.add('flex');
 
-  // На узких экранах сворачиваем боковые виджеты, чтобы карта дышала
-  if (window.innerWidth < 960) {
-    document.getElementById('leftWidgetBody').classList.add('hidden');
-    document.getElementById('rightWidgetBody').classList.add('hidden');
-    document.getElementById('leftChevron').textContent = '▸';
-    document.getElementById('rightChevron').textContent = '▸';
-  }
+  // По умолчанию сворачиваем боковые виджеты в аккуратные кнопки-язычки, чтобы карта занимала максимум экрана
+  document.getElementById('leftWidgetBody').classList.add('hidden');
+  document.getElementById('rightWidgetBody').classList.add('hidden');
+  document.getElementById('leftChevron').textContent = '▸';
+  document.getElementById('rightChevron').textContent = '▸';
 
   applyUnlockVisibility();
   renderTicker();
@@ -4833,6 +5904,23 @@ window.onload = async () => {
   document.getElementById('btnZoomIn').addEventListener('click', () => { SoundFX.click(); zoomAt(1.3, window.innerWidth / 2, window.innerHeight / 2); });
   document.getElementById('btnZoomOut').addEventListener('click', () => { SoundFX.click(); zoomAt(0.77, window.innerWidth / 2, window.innerHeight / 2); });
   document.getElementById('btnZoomReset').addEventListener('click', () => { SoundFX.click(); resetCamera(); });
+  const updateLensBtns = () => {
+    document.querySelectorAll('.lens-btn').forEach(b => {
+      const act = b.dataset.lens === mapLens;
+      b.style.borderColor = act ? '#fbbf24' : 'rgba(212,168,75,0.24)';
+      b.style.background = act ? 'rgba(245,158,11,0.25)' : 'rgba(11,18,31,0.88)';
+    });
+  };
+  updateLensBtns();
+  document.querySelectorAll('.lens-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      SoundFX.click();
+      mapLens = b.dataset.lens;
+      updateLensBtns();
+      const names = { diplomacy: 'Слой карты: Дипломатия и границы', economy: 'Слой карты: Экономический потенциал регионов', risks: 'Слой карты: Настроения и риски' };
+      showToast(names[mapLens], 'sky');
+    });
+  });
 
   document.getElementById('btnTutSkip').addEventListener('click', () => { SoundFX.click(); tutorialStep = -1; renderTutorialStep(); });
   document.getElementById('btnTutPrev').addEventListener('click', () => { SoundFX.click(); tutorialStep = Math.max(0, tutorialStep - 1); renderTutorialStep(); });
@@ -4859,6 +5947,7 @@ window.onload = async () => {
     if (!S.regions) S.regions = createInitialState(S.scenarioId, S.difficulty).regions;
     if (S.localTaxShare == null) S.localTaxShare = 25;
     if (S.unlockStage == null) S.unlockStage = 4;
+    if (S.scenarioId === 'sandbox' && !S.countries) S.countries = createSandboxCountries();
     applyUnlockVisibility();
     S.isPausedByModal = false;
     S.speed = 1;
